@@ -14,3 +14,5 @@ The faces of the house's look, served by the site itself (never by another host)
 - `jetbrains-mono-400.woff2`
 
 Until a file is here, the page reads in the system fallbacks each `@font-face` names.
+
+The files are the latin subset of each face as Google Fonts serves it, fetched once on 2026-11-28 and kept here. Every one of these faces is under the SIL Open Font License 1.1 (https://openfontlicense.org): free to use, embed and redistribute with a site, never sold alone.
