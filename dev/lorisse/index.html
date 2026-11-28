@@ -3,250 +3,85 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lorisse</title>
+<title>Lorisse · why so serious?</title>
 <meta name="robots" content="noindex">
-<meta name="description" content="One assistant. Your memory. Your rules.">
-<meta name="theme-color" content="#07111a" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#ebe7e0" media="(prefers-color-scheme: light)">
-<script>/* the colour setting, before the first paint: the status pages' key "pv-theme", "light" or "dark" on data-theme; Auto or nothing stored follows the system */
-(function () { var v = null; try { v = new URLSearchParams(location.search).get("theme"); } catch (e) {} if (!v) { try { v = localStorage.getItem("pv-theme"); } catch (e) {} }
-  if (v === "light" || v === "dark") document.documentElement.setAttribute("data-theme", v); })();</script>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='25' fill='%2303080d'/%3E%3Cg fill='none' stroke-width='5'%3E%3Ccircle cx='32' cy='32' r='28.5' stroke='%234cc9f0' stroke-dasharray='40 139' transform='rotate(-135 32 32)'/%3E%3Ccircle cx='32' cy='32' r='28.5' stroke='%23ffb703' stroke-dasharray='40 139' transform='rotate(-45 32 32)'/%3E%3Ccircle cx='32' cy='32' r='28.5' stroke='%239fb2c2' stroke-opacity='.45' stroke-dasharray='40 139' transform='rotate(45 32 32)'/%3E%3Ccircle cx='32' cy='32' r='28.5' stroke='%239fb2c2' stroke-opacity='.45' stroke-dasharray='40 139' transform='rotate(135 32 32)'/%3E%3C/g%3E%3Ccircle cx='32' cy='32' r='10' fill='%234cc9f0'/%3E%3Ccircle cx='29' cy='29' r='3.5' fill='%23fff' fill-opacity='.45'/%3E%3C/svg%3E">
-<style>
-  /* Lorisse's look: the tokens of the site's pages, copied as they are.
-     Dark on :root, light below; no colour is written outside these three blocks. */
-  :root {
-    color-scheme: dark;
-    --cb-bg: #07111a; --cb-surface: #0d1a26; --cb-surface-2: #13222f;
-    --cb-line: #1a2b3b; --cb-line-2: #2f4558;
-    --cb-ink: #e6f1fa; --cb-ink-2: #9fb4c6; --cb-ink-3: #6a8296; --cb-on-accent: #07111a;
-    --cb-blue: #4cc9f0; --cb-orange: #ffb703; --cb-orange-hi: #ffcb47; --cb-pink: #ff5c8a; --cb-green: #3ddc97;
-    --cb-blue-soft: rgba(76, 201, 240, .14); --cb-orange-soft: rgba(255, 183, 3, .14);
-    --cb-pink-soft: rgba(255, 92, 138, .14); --cb-green-soft: rgba(61, 220, 151, .14);
-    --cb-eye-core: #03080d; --cb-eye-light: rgba(255, 255, 255, .75); --cb-eye-rim: rgba(255, 255, 255, .45); --cb-eye-off: var(--cb-line-2);
-    --cb-font-app: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    --cb-font-mono: "B612 Mono", ui-monospace, Consolas, "Courier New", monospace;
-    --cb-radius-sm: 8px; --cb-radius-md: 12px; --cb-radius-card: 14px; --cb-radius-pill: 999px;
-    --cb-shadow-card: 0 0 0 1px var(--cb-line);
-    --cb-focus-ring: 2px solid var(--cb-blue); --cb-focus-offset: 2px;
-    --cb-shadow-seg: 0 0 0 1px var(--cb-line), 0 2px 6px -2px rgba(0, 0, 0, .5);
-  }
-  @media (prefers-color-scheme: light) {
-    :root:not([data-theme="dark"]) {
-      color-scheme: light;
-      --cb-bg: #ebe7e0; --cb-surface: #e3dfd7; --cb-surface-2: #d9d4cb;
-      --cb-line: #d0cabf; --cb-line-2: #9a9488;
-      --cb-ink: #1c2733; --cb-ink-2: #46525e; --cb-ink-3: #525c67; --cb-on-accent: #ffffff;
-      --cb-blue: #006488; --cb-orange: #824e00; --cb-orange-hi: #9a5c00; --cb-pink: #b5124f; --cb-green: #00704a;
-      --cb-blue-soft: rgba(0, 100, 136, .10); --cb-orange-soft: rgba(130, 78, 0, .10);
-      --cb-pink-soft: rgba(181, 18, 79, .09); --cb-green-soft: rgba(0, 112, 74, .10);
-      --cb-shadow-seg: 0 0 0 1px var(--cb-line), 0 2px 6px -2px rgba(28, 39, 51, .18);
-    }
-  }
-  :root[data-theme="light"] {
-    color-scheme: light;
-    --cb-bg: #ebe7e0; --cb-surface: #e3dfd7; --cb-surface-2: #d9d4cb;
-    --cb-line: #d0cabf; --cb-line-2: #9a9488;
-    --cb-ink: #1c2733; --cb-ink-2: #46525e; --cb-ink-3: #525c67; --cb-on-accent: #ffffff;
-    --cb-blue: #006488; --cb-orange: #824e00; --cb-orange-hi: #9a5c00; --cb-pink: #b5124f; --cb-green: #00704a;
-    --cb-blue-soft: rgba(0, 100, 136, .10); --cb-orange-soft: rgba(130, 78, 0, .10);
-    --cb-pink-soft: rgba(181, 18, 79, .09); --cb-green-soft: rgba(0, 112, 74, .10);
-    --cb-shadow-seg: 0 0 0 1px var(--cb-line), 0 2px 6px -2px rgba(28, 39, 51, .18);
-  }
-  * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
-  body { margin: 0; background: var(--cb-bg); color: var(--cb-ink); font-family: var(--cb-font-app);
-    font-size: 17px; line-height: 1.55; -webkit-font-smoothing: antialiased; overflow-wrap: anywhere; }
-  a { color: var(--cb-blue); text-decoration: none; }
-  a:hover { text-decoration: underline; text-underline-offset: 2px; }
-  a:focus-visible { outline: var(--cb-focus-ring); outline-offset: 2px; }
-  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 16px; }
-
-  /* the header of the dev pages: the brand (the way home), the three pages, the colour setting */
-  header { position: sticky; top: 0; z-index: 5; backdrop-filter: blur(10px);
-    background: color-mix(in srgb, var(--cb-bg) 86%, transparent); border-bottom: 1px solid var(--cb-line); }
-  .nav { display: flex; align-items: center; justify-content: space-between; min-height: 60px; gap: 10px 16px; flex-wrap: wrap; padding: 8px 16px; }
-  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: .2px; color: var(--cb-ink); }
-  .brand:hover { text-decoration: none; }
-  .nav nav { display: flex; align-items: center; gap: 8px 18px; font-size: 15px; flex-wrap: wrap; }
-  .nav nav a { color: var(--cb-ink-2); white-space: nowrap; padding: 2px 0; border-bottom: 2px solid transparent; }
-  .nav nav a:hover { color: var(--cb-ink); text-decoration: none; }
-  .nav nav a[aria-current="page"] { color: var(--cb-ink); font-weight: 600; border-bottom-color: var(--cb-blue); }
-  .nav-r { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 20px; }
-  @media (max-width: 640px) { .nav-r { width: 100%; justify-content: space-between; } .nav nav { font-size: 14px; gap: 6px 14px; } }
-  .cb-seg { display: inline-flex; padding: 2px; border-radius: var(--cb-radius-pill); background: var(--cb-surface-2); box-shadow: var(--cb-shadow-seg); }
-  .cb-seg-item { min-height: 26px; padding: 2px 10px; border: 0; border-radius: var(--cb-radius-pill); background: transparent; color: var(--cb-ink-2); font: 600 12px/1.4 var(--cb-font-app); cursor: pointer; }
-  .cb-seg-item[aria-pressed="true"] { background: var(--cb-ink); color: var(--cb-bg); }
-  .cb-seg-item:focus-visible { outline: var(--cb-focus-ring); outline-offset: var(--cb-focus-offset); }
-  .ctl { display: flex; align-items: center; gap: 10px; }
-
-  /* the twin in the other language: two plain links, the page's own marked */
-  .lang { display: flex; justify-content: flex-end; gap: 6px; margin: 16px 0 0; font-size: 13px; font-weight: 600; letter-spacing: .06em; color: var(--cb-ink-3); }
-  .lang a { color: var(--cb-ink-2); }
-  .lang a[aria-current="page"] { color: var(--cb-ink); text-decoration: underline; text-underline-offset: 3px; }
-
-  /* the eye: blue quarter leading, orange quarter soft, the pupil blinking; CSS only, no script */
-  .cb-eye { position: relative; display: inline-block; flex: none; width: 28px; height: 28px; border-radius: 50%; vertical-align: middle; }
-  .cb-eye-off, .cb-eye-off-in, .cb-eye-q { position: absolute; inset: 0; border-radius: 50%; }
-  .cb-eye-off { background: var(--cb-eye-off); -webkit-mask: conic-gradient(from -45deg, currentColor 0 87deg, transparent 0 90deg, currentColor 0 177deg, transparent 0 180deg, currentColor 0 267deg, transparent 0 270deg, currentColor 0 357deg, transparent 0); mask: conic-gradient(from -45deg, currentColor 0 87deg, transparent 0 90deg, currentColor 0 177deg, transparent 0 180deg, currentColor 0 267deg, transparent 0 270deg, currentColor 0 357deg, transparent 0); }
-  .cb-eye-off-in { inset: 1px; background: var(--cb-eye-core); -webkit-mask: conic-gradient(from -45deg, transparent 0 1.5deg, currentColor 0 85.5deg, transparent 0 91.5deg, currentColor 0 175.5deg, transparent 0 181.5deg, currentColor 0 265.5deg, transparent 0 271.5deg, currentColor 0 355.5deg, transparent 0); mask: conic-gradient(from -45deg, transparent 0 1.5deg, currentColor 0 85.5deg, transparent 0 91.5deg, currentColor 0 175.5deg, transparent 0 181.5deg, currentColor 0 265.5deg, transparent 0 271.5deg, currentColor 0 355.5deg, transparent 0); }
-  .cb-eye-q--1 { background: var(--cb-blue); -webkit-mask: conic-gradient(from -45deg, currentColor 0 87deg, transparent 0); mask: conic-gradient(from -45deg, currentColor 0 87deg, transparent 0); animation: cb-eye-lead 2.4s ease-in-out infinite; }
-  .cb-eye-q--2 { background: var(--cb-orange); opacity: .45; -webkit-mask: conic-gradient(from -45deg, transparent 0 90deg, currentColor 0 177deg, transparent 0); mask: conic-gradient(from -45deg, transparent 0 90deg, currentColor 0 177deg, transparent 0); }
-  .cb-eye-core { position: absolute; inset: 9%; display: flex; align-items: center; justify-content: center; overflow: hidden; border-radius: 50%; background: var(--cb-eye-core); }
-  .cb-eye-pupil { position: relative; overflow: hidden; border-radius: 50%; width: 46%; height: 46%; background: var(--cb-blue); box-shadow: inset 1.5px 1.5px 0 -.5px var(--cb-eye-rim); animation: cb-eye-blink 5s infinite; }
-  .cb-eye-inner { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle, var(--cb-eye-light) 0 14%, transparent 64%); opacity: .35; }
-  .cb-eye.big { width: 220px; height: 220px; }
-  .big .cb-eye-off-in { inset: 2px; }
-  .big .cb-eye-pupil { box-shadow: inset 6px 6px 0 -2px var(--cb-eye-rim); }
-  @keyframes cb-eye-blink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.08); } }
-  @keyframes cb-eye-lead { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.4); } }
-  @media (prefers-reduced-motion: reduce) { .cb-eye-pupil, .cb-eye-q--1 { animation: none; } }
-
-  /* the hero: the name and the line, the big eye beside (on a phone, smaller, at the right of the name) */
-  .hero { padding: 56px 0 48px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 18px 40px; align-items: center; }
-  h1 { font-size: clamp(44px, 7vw, 76px); line-height: 1; margin: 0 0 18px; letter-spacing: -.025em; font-weight: 800; }
-  .lede { font-size: 21px; color: var(--cb-ink-2); max-width: 34ch; margin: 0; }
-  .lede b { color: var(--cb-ink); font-weight: 700; }
-  @media (max-width: 820px) { .cb-eye.big { width: 150px; height: 150px; } }
-  @media (max-width: 560px) {
-    .hero { padding: 24px 0 36px; gap: 14px 16px; align-items: start; }
-    .cb-eye.big { width: 92px; height: 92px; }
-    .big .cb-eye-pupil { box-shadow: inset 3px 3px 0 -1px var(--cb-eye-rim); }
-  }
-
-  /* this page's own: the opening, a little larger than the body, one idea a paragraph */
-  .open { padding: 0 0 48px; max-width: 62ch; }
-  .open p { font-size: 19px; color: var(--cb-ink-2); margin: 0 0 16px; }
-  .open p:last-child { color: var(--cb-ink); }
-
-  section { padding: 48px 0; border-top: 1px solid var(--cb-line); }
-  h2 { font-size: clamp(26px, 3.6vw, 34px); letter-spacing: -.01em; margin: 0 0 14px; font-weight: 800; }
-  p.body { color: var(--cb-ink-2); margin: 0 0 12px; max-width: 62ch; }
-
-  /* two short sections side by side on a wide screen */
-  .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-  @media (max-width: 720px) { .pair { grid-template-columns: minmax(0, 1fr); } }
-  .tile { background: var(--cb-surface); border-radius: var(--cb-radius-card); box-shadow: var(--cb-shadow-card); padding: 18px 20px; }
-  .tile h2 { font-size: clamp(22px, 3vw, 26px); margin-bottom: 8px; }
-  .tile p { margin: 0; color: var(--cb-ink-2); font-size: 16px; }
-  .tile.blue { border-top: 3px solid var(--cb-blue); } .tile.orange { border-top: 3px solid var(--cb-orange); }
-
-  /* what it does today: the ticked lines */
-  .lines { margin: 0; padding: 0; list-style: none; display: grid; gap: 14px; max-width: 64ch; }
-  .lines li { display: grid; grid-template-columns: 24px 1fr; gap: 12px; color: var(--cb-ink-2); font-size: 17px; }
-  .lines i { font-style: normal; font-weight: 800; color: var(--cb-blue); }
-
-  /* the way on: the orange button */
-  .cta { display: inline-flex; align-items: center; gap: 10px; background: var(--cb-orange); color: var(--cb-on-accent);
-    padding: 14px 24px; border-radius: var(--cb-radius-pill); font-weight: 800; font-size: 17px; }
-  .cta:hover { background: var(--cb-orange-hi); text-decoration: none; }
-  .cta:focus-visible { outline: var(--cb-focus-ring); outline-offset: 4px; }
-  .then { color: var(--cb-ink-2); margin: 20px 0 0; }
-
-  footer { padding: 36px 0 56px; border-top: 1px solid var(--cb-line); color: var(--cb-ink-3); font-size: 14px; }
-  footer .row { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
-  footer a { color: var(--cb-ink-2); }
-  footer .made { font-family: var(--cb-font-mono); font-size: 13px; }
-</style>
+<meta name="description" content="Lorisse: a memory that is yours, in files you can read. A plugin for the Claude app.">
+<meta name="theme-color" content="#030303">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23030303'/%3E%3Cg transform='rotate(4 16 16)'%3E%3Crect x='8' y='4' width='16' height='24' fill='%23D69A9A'/%3E%3Ctext x='16' y='24' text-anchor='middle' font-family='Arial Black,Arial,sans-serif' font-weight='900' font-size='21' fill='%230A0A0A'%3E%3F%3C/text%3E%3C/g%3E%3C/svg%3E">
+<link rel="stylesheet" href="/dev/house.css">
 </head>
 <body>
-<header>
-  <div class="wrap nav">
-    <a class="brand" href="/dev/"><span class="cb-eye" aria-hidden="true"><span class="cb-eye-off"></span><span class="cb-eye-off-in"></span><span class="cb-eye-q cb-eye-q--1"></span><span class="cb-eye-q cb-eye-q--2"></span><span class="cb-eye-core"><span class="cb-eye-pupil"><span class="cb-eye-inner"></span></span></span></span> whysoserious.wtf</a>
-    <div class="nav-r">
-    <nav aria-label="The pages">
-      <a href="/dev/lorisse/" aria-current="page">Lorisse</a>
+<header class="top">
+  <div class="wrap bar">
+    <a class="home-link" href="/dev/" aria-label="why so serious?"><span class="wss wss-small" aria-hidden="true"><span class="k k1 fa pc">W</span><span class="k k2 fb pc">h</span><span class="k k3 fo pb">y</span><span class="sp"></span><span class="k k4 fw pm">s</span><span class="k k5 fr pc">o</span><span class="sp"></span><span class="k k6 fg pc">s</span><span class="k k7 fb pg">e</span><span class="k k8 fa ps">r</span><span class="k k9 fn pc">i</span><span class="k k10 fr pc">o</span><span class="k k11 fo pg2">u</span><span class="k k12 fe pl">s</span><span class="k k13 fw pr">?</span></span></a>
+    <nav class="tabs" aria-label="The pages">
       <a href="/dev/method/">The method</a>
+      <a href="/dev/lorisse/" aria-current="page">Lorisse</a>
       <a href="/dev/extension/">The extension</a>
     </nav>
-    <div class="ctl">
-    <div class="cb-seg" id="theme" role="group" aria-label="Theme"><button class="cb-seg-item" type="button" data-value="auto">Auto</button><button class="cb-seg-item" type="button" data-value="light">Light</button><button class="cb-seg-item" type="button" data-value="dark">Dark</button></div>
-    </div>
-    </div>
   </div>
 </header>
 
 <main class="wrap">
-  <p class="lang"><a href="/dev/lorisse/" hreflang="en" lang="en" aria-current="page">EN</a> · <a href="/dev/fr/lorisse/" hreflang="fr" lang="fr">FR</a></p>
-  <div class="hero">
-    <div>
-      <h1>Lorisse</h1>
-      <p class="lede">One assistant. <b>Your memory. Your rules.</b></p>
+  <p class="lang"><a href="/dev/lorisse/" hreflang="en" lang="en" aria-current="page">EN</a><span aria-hidden="true">·</span><a href="/dev/fr/lorisse/" hreflang="fr" lang="fr">FR</a></p>
+
+  <div class="page-head">
+    <p class="kicker accent">Built with the method</p>
+    <h1>Lorisse, a memory that is yours</h1>
+    <p class="lede">A plugin for the Claude app. <b>You talk, she files</b>: plain files, in a folder on your own machine, that you can open without her.</p>
+    <div class="btns">
+      <a class="btn" href="https://lorisse.ai/">Go to lorisse.ai</a>
+      <a class="btn ghost" href="https://github.com/whysoserious-wtf/lorisse">The code</a>
     </div>
-    <span class="cb-eye big" role="img" aria-label="Lorisse’s eye"><span class="cb-eye-off"></span><span class="cb-eye-off-in"></span><span class="cb-eye-q cb-eye-q--1"></span><span class="cb-eye-q cb-eye-q--2"></span><span class="cb-eye-core"><span class="cb-eye-pupil"><span class="cb-eye-inner"></span></span></span></span>
   </div>
 
-  <div class="open">
-    <p>You can have ten robots, one for each task, each with its own name. Or you can have just one, that you talk to, and that sorts things out.</p>
-    <p>Lorisse is that one. You talk to it, by keyboard or by voice, from your desk or from your phone. It keeps what matters, finds what you know, and starts the work when you say “go”.</p>
-  </div>
+  <section id="does">
+    <h2>What she does, in 0.8.0</h2>
+    <ul class="does">
+      <li><b>You talk, she files.</b> A decision, a thing to do, a person: she keeps what matters as you go, and finds it again from a word, a name, a subject.</li>
+      <li><b>Drawers she makes herself.</b> Home, a job, a client, a project. A subject that keeps coming gets its own drawer; a thing in the wrong one is moved; what must never mix stays apart.</li>
+      <li><b>Every change undone.</b> Each change is one step in your folder's history. “Undo that”, and it is taken back. Nothing is deleted: what no longer holds is put aside, and stays readable.</li>
+      <li><b>Your rules, asked once.</b> The first time you ask for a new kind of thing, she asks how you want it from now on and writes your answer in your rules. The Claude app asks you before a rule is written: she cannot give herself a right.</li>
+      <li><b>Her own memory, per person.</b> Each person has a folder of their own, on their own machine. The first day sets it up in one conversation, and can bring in what another assistant already remembers of you.</li>
+    </ul>
+    <p class="note">And along the way: your documents kept with what they are about, and a journal, a page a day. The rule asked once is the newest step, still being tried.</p>
+  </section>
 
   <section id="yours">
-    <div class="pair">
-      <div class="tile blue">
-        <h2>A memory that belongs to you</h2>
-        <p>Everything Lorisse keeps is a text file, in a folder on your machine. You can open it, read it, copy it, without Lorisse and without anyone. Change assistants tomorrow: your memory stays.</p>
+    <div class="cards two">
+      <div class="card">
+        <span class="tag">Yours</span>
+        <h3>Plain files, on your machine</h3>
+        <p>One file a memory, one file a person, in a folder you choose. The program runs on your machine and opens no network connection. Keeping the folder on GitHub as well is your choice, never required.</p>
       </div>
-      <div class="tile orange">
-        <h2>Everything in its own drawer</h2>
-        <p>Taking your children somewhere, a client's file and the architecture of a project do not weigh the same, and do not go in the same place. You just talk. Lorisse makes the drawers itself: home, a job, a client, a project, and keeps apart what must never mix. A thing in the wrong drawer is moved. You search all of it at once.</p>
+      <div class="card">
+        <span class="tag">Built with the method</span>
+        <h3>Promises you can read</h3>
+        <p>Every part of Lorisse comes with its three pages and a gate, green or red. <a href="/dev/method/">See the method</a>.</p>
       </div>
     </div>
   </section>
 
-  <section id="today">
-    <h2>What it does today</h2>
-    <ul class="lines">
-      <li><i>✓</i><span>It remembers without being asked: a decision, a date, a price, a promise.</span></li>
-      <li><i>✓</i><span>It finds things again, from a word, a name, a subject.</span></li>
-      <li><i>✓</i><span>It keeps your documents with what they are about.</span></li>
-      <li><i>✓</i><span>It can go back: “undo that”, and it is undone. Nothing is ever deleted.</span></li>
-      <li><i>✓</i><span>It keeps the memory true: what was wrong is corrected, what no longer holds is put aside.</span></li>
-      <li><i>✓</i><span>It keeps a journal of your days.</span></li>
-      <li><i>✓</i><span>It follows your rules: what can be done without asking you, and what is never done.</span></li>
-    </ul>
-  </section>
-
-  <section id="app">
-    <h2>The Claude app is its screen</h2>
-    <p class="body">Lorisse is not one more app. It lives in the Claude app, which already brings the models, the mail, the calendar, the files.</p>
-    <p class="body">Lorisse adds what is missing: a memory that lasts, and rules.</p>
-  </section>
-
-  <section id="soon">
-    <h2>Soon</h2>
-    <p class="body">Your notes in the margin of a page, which it answers. A tidy-up now and then, when you ask. And Lorisse on your phone, even with the computer off.</p>
-  </section>
-
-  <section id="install" aria-label="Install Lorisse">
-    <a class="cta" href="https://lorisse.ai/">Install Lorisse <span aria-hidden="true">→</span></a>
-    <p class="then">Lorisse is built with the method. <a href="/dev/method/">See the method →</a></p>
+  <section id="way">
+    <h2>The way to her</h2>
+    <p class="body">The steps, for Windows and for a Mac, are on lorisse.ai. In short, in Claude Code:</p>
+    <pre class="panel-code">/plugin marketplace add whysoserious-wtf/lorisse
+/plugin install lorisse@lorisse
+<span class="c"># then, in a new conversation</span>
+plop</pre>
+    <div class="btns">
+      <a class="btn" href="https://lorisse.ai/">Go to lorisse.ai</a>
+      <a class="btn ghost" href="https://github.com/whysoserious-wtf/lorisse">The code on GitHub</a>
+    </div>
   </section>
 </main>
 
-<footer>
+<footer class="foot">
   <div class="wrap row">
-    <span><a href="/dev/">whysoserious.wtf</a> · Lorisse</span>
-    <span class="made">Made with AI, read as such.</span>
+    <span class="name">why so serious?</span>
+    <span>The code: <a href="https://github.com/whysoserious-wtf">github.com/whysoserious-wtf</a></span>
+    <span>Made with AI, to be read as such.</span>
   </div>
 </footer>
-<script>
-/* the colour setting: Auto follows the system; Light and Dark are kept in this browser under the status pages' own key */
-(function () {
-  var g = document.getElementById("theme"); if (!g) return;
-  function set(v, save) {
-    if (v === "light" || v === "dark") document.documentElement.setAttribute("data-theme", v);
-    else { document.documentElement.removeAttribute("data-theme"); v = "auto"; }
-    var bs = g.querySelectorAll("[data-value]");
-    for (var i = 0; i < bs.length; i++) bs[i].setAttribute("aria-pressed", String(bs[i].getAttribute("data-value") === v));
-    if (save) { try { localStorage.setItem("pv-theme", v); } catch (e) { /* storage may be off */ } }
-  }
-  g.addEventListener("click", function (e) { var b = e.target.closest("[data-value]"); if (b) set(b.getAttribute("data-value"), true); });
-  window.addEventListener("storage", function (e) { if (e.key === "pv-theme") set(e.newValue || "auto", false); });
-  var v = null; try { v = new URLSearchParams(location.search).get("theme"); } catch (e) {}
-  if (!v) { try { v = localStorage.getItem("pv-theme"); } catch (e) { /* storage may be off */ } }
-  set(v || "auto", false);
-})();
-</script>
 </body>
 </html>
