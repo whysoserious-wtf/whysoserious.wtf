@@ -240,3 +240,44 @@ a.card:hover .go { color: var(--cream); }
 .foot .row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 24px; }
 .foot .name { font-family: var(--f-head); font-size: 17px; color: var(--ink); }
 .foot a { display: inline-flex; align-items: center; min-height: 44px; }
+
+/* ---------- a wide screen: the page takes its room; under 1100 px nothing here applies ---------- */
+@media (min-width: 1100px) {
+  .wrap { max-width: min(1560px, 92vw); padding: 0 48px; }
+  body { font-size: 18px; }
+  .top .bar { padding-top: 12px; padding-bottom: 12px; }
+  .wss-small { --u: 1.3px; }
+  .tabs a { font-size: 16px; padding: 0 16px; }
+
+  /* the title on one line, as on the canvas */
+  .wss-stage, .wss-big { --t: clamp(30px, calc((100vw - 96px) * .068), 132px); }
+  .wss-big { flex-wrap: nowrap; }
+  .hero { padding: 136px 0 144px; }
+  .hero .inner { gap: 36px; }
+  .motto-line { font-size: 26px; }
+
+  /* a page's opening */
+  .page-head { max-width: 1100px; padding: 96px 0 80px; }
+  .page-head h1 { font-size: clamp(64px, 5.4vw, 92px); }
+  .lede { font-size: 24px; max-width: 52ch; }
+  .open { max-width: 80ch; padding-bottom: 64px; }
+  .open p { font-size: 22px; }
+
+  /* a section with a title: its label over it, the title on the left, what it says on the right */
+  section { padding: 96px 0; }
+  section:has(> h2) { display: grid; grid-template-columns: minmax(300px, 26%) minmax(0, 1fr); column-gap: 80px; align-items: start; }
+  section:has(> h2) > .kicker { grid-column: 1 / -1; grid-row: 1; margin-bottom: 20px; }
+  section:has(> h2) > h2 { grid-column: 1; grid-row: 1 / span 40; position: sticky; top: 104px; margin: 0; font-size: 40px; }
+  section:has(> .kicker) > h2 { grid-row: 2 / span 40; }
+  section:has(> h2) > :not(h2):not(.kicker) { grid-column: 2; }
+  .body { font-size: 19px; max-width: 68ch; }
+  .card { padding: 28px 30px; gap: 12px; }
+  .card h3 { font-size: 25px; }
+  .card p { font-size: 17px; }
+  .rules { gap: 16px; max-width: none; }
+  .rules li { font-size: 21px; }
+  .wink { font-size: 28px; max-width: 30ch; margin-top: 32px; }
+  .panel-code { font-size: 16px; max-width: 860px; }
+  .does { max-width: none; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 48px; }
+  .foot { padding: 40px 0 64px; font-size: 15px; }
+}
