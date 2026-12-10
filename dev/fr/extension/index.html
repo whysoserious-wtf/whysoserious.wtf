@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lorisse · l'extension VS Code · gardez la main sur un projet dont vous ne lisez pas le code</title>
+<title>Lorisse · l'extension VS Code · suivre un projet dont vous ne lisez pas le code</title>
 <meta name="robots" content="noindex">
-<meta name="description" content="Une extension VS Code pour un projet que vous menez avec Lorisse : la page du projet dans un onglet, la feuille de route et les parties, ce que la machine a dépensé, chaque page avec son état, et vos marques et vos notes écrites dans la page d'un clic.">
+<meta name="description" content="Une extension VS Code pour un projet que vous menez avec Lorisse : la page du projet dans un onglet, la feuille de route et les parties, ce que la machine a dépensé, chaque page avec son état, et vos marques et vos notes écrites dans la page quand vous cliquez.">
 <meta name="theme-color" content="#030303">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23030303'/%3E%3Cg transform='rotate(4 16 16)'%3E%3Crect x='8' y='4' width='16' height='24' fill='%23D69A9A'/%3E%3Ctext x='16' y='24' text-anchor='middle' font-family='Arial Black,Arial,sans-serif' font-weight='900' font-size='21' fill='%230A0A0A'%3E%3F%3C/text%3E%3C/g%3E%3C/svg%3E">
 <link rel="stylesheet" href="/dev/house.css">
@@ -314,59 +314,59 @@
   <div class="hero">
     <span class="rest">Au repos</span>
     <div class="kicker">Lorisse · pour VS Code</div>
-    <p class="lede" style="margin:0 0 14px"><b>Elle se repose.</b> Elle marche, et rien de nouveau ne sera construit dessus&nbsp;: ce qu'elle fait passe dans l'application Claude, où les pages se lisent et se marquent.</p>
+    <p class="lede" style="margin:0 0 14px"><b>Elle est au repos.</b> Elle marche, mais on ne construira plus rien dessus&nbsp;: ce qu'elle fait part dans l'application Claude, et c'est là qu'on lit et qu'on marque les pages.</p>
     <h1>Une extension VS Code pour un projet que vous menez <em>avec Lorisse</em>.</h1>
-    <p class="lede">Elle vous garde la main sur un projet dont vous ne lisez pas le code&nbsp;: <b>où il en est, ce qui attend votre lecture, ce que la machine a dépensé.</b> Vous lisez les pages et vous les marquez, dans la même fenêtre que Claude Code.</p>
-    <p class="small">Elle n'écrit dans une page que sur votre clic, avec un Undo. Elle n'exécute rien du dépôt et n'ouvre aucune connexion réseau.</p>
-    <a class="cta" href="#demo">L'essayer sur un projet imaginaire <span aria-hidden="true">↓</span></a>
+    <p class="lede">Elle vous permet de suivre un projet dont vous ne lisez pas le code&nbsp;: <b>où il en est, ce qui attend que vous le lisiez, ce que la machine a dépensé.</b> Vous lisez les pages et vous les marquez, dans la même fenêtre que Claude Code.</p>
+    <p class="small">Elle n'écrit dans une page que si vous cliquez, et un bouton Undo permet de revenir en arrière. Elle n'exécute rien du dépôt, et ne se connecte à rien.</p>
+    <a class="cta" href="#demo">Essayez-la sur un projet inventé <span aria-hidden="true">↓</span></a>
   </div>
 
   <section id="install">
-    <h2>Installation</h2>
+    <h2>L'installer</h2>
     <div class="install">
-      <p>Pour l'instant, l'extension se présente sous la forme d'un fichier de paquet, remis avec le dépôt de la méthode. Une commande l'installe, puis vous redémarrez VS Code&nbsp;:</p>
+      <p>Pour l'instant, l'extension arrive sous forme de fichier paquet, fourni avec le dépôt de la méthode. Une commande pour l'installer, puis vous redémarrez VS Code&nbsp;:</p>
       <p><code>code --install-extension lorisse-&lt;version&gt;.vsix</code></p>
-      <p>Une fois sur la place de marché de VS Code, trois clics suffiront&nbsp;: ouvrez la vue <b>Extensions</b>, cherchez <b>Lorisse</b>, cliquez sur <b>Install</b>.</p>
+      <p>Quand elle sera sur le Marketplace de VS Code, ce sera trois clics&nbsp;: ouvrez la vue <b>Extensions</b>, cherchez <b>Lorisse</b>, cliquez sur <b>Install</b>.</p>
     </div>
   </section>
 
   <section id="track">
-    <h2>Gardez la main sur le projet</h2>
-    <p class="sub">La page du projet s'ouvre dans un onglet de la fenêtre. Elle est produite par la copie des scripts de la méthode que l'extension embarque, jamais par un script du dépôt.</p>
+    <h2>Suivre le projet</h2>
+    <p class="sub">La page du projet s'ouvre dans un onglet. C'est l'extension qui la fabrique, avec sa propre copie des scripts de la méthode, jamais avec un script du dépôt.</p>
     <div class="grid">
       <div class="tile orange">
         <div class="n">le tableau de bord</div>
-        <h3>Où en sont les choses</h3>
-        <p>Le dernier passage de la porte, ce qui vous attend, et les parties avec leur étape. Une page qu'il nomme s'ouvre dans le lecteur.</p>
+        <h3>Où on en est</h3>
+        <p>Le dernier résultat du contrôle, ce qui vous attend, et les parties avec leur étape. Quand il cite une page, elle s'ouvre dans le lecteur.</p>
       </div>
       <div class="tile blue">
         <div class="n">la feuille de route et les parties</div>
-        <h3>Ce sur quoi on travaille</h3>
-        <p>La feuille de route, c'est le travail dans l'ordre. Les parties en sont la vue de près&nbsp;: chacune, une fois ouverte, montre ses trois pages, son étape, vos marques et les étapes de son parcours.</p>
+        <h3>Ce qui est en cours</h3>
+        <p>La feuille de route, c'est le travail dans l'ordre. Les parties, c'est la même chose vue de plus près&nbsp;: ouvrez-en une, vous voyez ses trois pages, son étape, vos marques et les étapes de sa vérification à la main.</p>
       </div>
       <div class="tile green">
         <div class="n">les tokens</div>
         <h3>Ce que la machine a dépensé</h3>
-        <p>Aujourd'hui, les sept derniers jours et les trente derniers, chacun réparti par modèle, comptés d'après les propres relevés de Claude Code sur cette machine.</p>
-        <p>Les dollars sont les tarifs publics de l'API, pas votre facture, et la vue le dit.</p>
+        <p>Aujourd'hui, sur sept jours et sur trente, avec le détail par modèle, d'après ce que Claude Code enregistre lui-même sur cette machine.</p>
+        <p>Les dollars, ce sont les prix catalogue de l'API, pas votre facture, et l'écran le précise.</p>
       </div>
     </div>
   </section>
 
   <section id="stages">
     <h2>Les états d'une page</h2>
-    <p class="sub">Chaque page de la méthode porte une ligne sous son titre&nbsp;: qui l'a écrite, et votre marque. L'extension montre cet état partout où la page apparaît&nbsp;: un signe et quelques mots dans la liste, une pastille dans l'en-tête de la page. Les pastilles restent en anglais, comme dans l'extension.</p>
+    <p class="sub">Chaque page de la méthode a une ligne sous son titre&nbsp;: qui l'a écrite, et votre marque. L'extension affiche cet état partout où la page apparaît&nbsp;: un signe et quelques mots dans la liste, une pastille en haut de la page. Les pastilles restent en anglais, comme dans l'extension.</p>
     <div class="stages">
-      <div class="stage"><span class="chip s-never"><i class="st st-never"></i>never read</span><p><b>S'affiche</b> en gris, avec les minutes que la lecture demande.</p><p><b>Demande</b> votre première lecture.</p></div>
-      <div class="stage"><span class="chip s-read"><i class="st st-read"></i>read · 11-18</span><p><b>S'affiche</b> en bleu, avec le jour de votre lecture.</p><p><b>Demande</b> rien. À vous de la marquer plus loin.</p></div>
-      <div class="stage"><span class="chip s-ok"><i class="st st-ok"></i>ok · 11-18</span><p><b>S'affiche</b> en vert&nbsp;: vous êtes d'accord.</p><p><b>Demande</b> rien, jusqu'à ce que son texte change.</p></div>
-      <div class="stage"><span class="chip s-rework"><i class="st st-rework"></i>to rework</span><p><b>S'affiche</b> en rose, «&nbsp;attend Lorisse&nbsp;».</p><p><b>Demande</b> à Lorisse de la modifier comme vos notes le disent, et de répondre à chaque note juste dessous.</p></div>
-      <div class="stage"><span class="chip s-changed"><i class="st st-changed"></i>changed since your mark</span><p><b>S'affiche</b> en orange. Elle s'ouvre sur ses changements, dits en mots.</p><p><b>Demande</b> votre lecture de ce qui a changé. Chaque changement peut recevoir son ok.</p></div>
-      <div class="stage"><span class="chip s-answered"><i class="st st-answered"></i>answered</span><p><b>S'affiche</b> «&nbsp;1 answer · your read&nbsp;»&nbsp;: Lorisse a répondu à une note de vous.</p><p><b>Demande</b> votre lecture de la réponse&nbsp;: un ok, ou une réplique.</p></div>
+      <div class="stage"><span class="chip s-never"><i class="st st-never"></i>never read</span><p><b>À l'écran&nbsp;:</b> en gris, avec le temps qu'il faut pour la lire.</p><p><b>Attend</b> que vous la lisiez une première fois.</p></div>
+      <div class="stage"><span class="chip s-read"><i class="st st-read"></i>read · 11-18</span><p><b>À l'écran&nbsp;:</b> en bleu, avec le jour où vous l'avez lue.</p><p><b>N'attend</b> rien. Libre à vous de lui mettre ensuite une autre marque.</p></div>
+      <div class="stage"><span class="chip s-ok"><i class="st st-ok"></i>ok · 11-18</span><p><b>À l'écran&nbsp;:</b> en vert, vous êtes d'accord avec elle.</p><p><b>N'attend</b> rien, tant que son texte ne change pas.</p></div>
+      <div class="stage"><span class="chip s-rework"><i class="st st-rework"></i>to rework</span><p><b>À l'écran&nbsp;:</b> en rose, «&nbsp;attend Lorisse&nbsp;».</p><p><b>Attend</b> que Lorisse la reprenne comme le disent vos notes, et qu'elle réponde sous chacune.</p></div>
+      <div class="stage"><span class="chip s-changed"><i class="st st-changed"></i>changed since your mark</span><p><b>À l'écran&nbsp;:</b> en orange. Elle s'ouvre sur ce qui a changé, expliqué avec des mots.</p><p><b>Attend</b> que vous lisiez ce qui a changé. Vous pouvez valider chaque changement.</p></div>
+      <div class="stage"><span class="chip s-answered"><i class="st st-answered"></i>answered</span><p><b>À l'écran&nbsp;:</b> «&nbsp;1 answer · your read&nbsp;»&nbsp;: Lorisse a répondu à l'une de vos notes.</p><p><b>Attend</b> que vous lisiez la réponse&nbsp;: vous la validez, ou vous répondez.</p></div>
     </div>
     <div class="marking">
-      <p><b>Comment vous marquez.</b> Trois boutons sur la page elle-même, dans son en-tête et à nouveau à sa fin&nbsp;: <span class="btnlike">Read</span> <span class="btnlike">Ok</span> <span class="btnlike">To rework</span>. Un clic écrit la ligne sous le titre, et rien d'autre dans la page. Undo la remet comme avant&nbsp;; Next ouvre la prochaine page qui attend.</p>
-      <p><b>Comment vous laissez une note.</b> Cliquez sur un bloc et tapez. Votre note s'écrit dans la page, sous ce bloc. Lorisse y répond dessous au cours d'une session, et les deux s'affichent comme une seule fiche à côté du texte, jamais dedans.</p>
+      <p><b>Pour marquer une page.</b> Trois boutons sur la page même, en haut et encore en bas&nbsp;: <span class="btnlike">Read</span> <span class="btnlike">Ok</span> <span class="btnlike">To rework</span>. Un clic écrit la ligne sous le titre, et ne touche à rien d'autre dans la page. Undo remet tout comme avant&nbsp;; Next ouvre la page suivante qui vous attend.</p>
+      <p><b>Pour laisser une note.</b> Cliquez sur un bloc et tapez. Votre note s'écrit dans la page, sous ce bloc. Lorisse y répond juste en dessous, pendant une session, et la note et sa réponse s'affichent ensemble sur une seule fiche, à côté du texte, jamais dedans.</p>
     </div>
   </section>
  </div>
@@ -374,7 +374,7 @@
   <section id="demo" class="demo-sec">
     <div class="wrap">
       <h2>Essayez-la</h2>
-      <p class="demo-help">Un convertisseur d'unités imaginaire en ligne de commande&nbsp;: deux parties avec leurs trois pages chacune, et sa documentation. Cliquez sur un document à gauche. Cliquez sur une marque, un interrupteur, un ok, ou sur un bloc pour laisser une note. Tout reste dans cette page&nbsp;: rien n'est enregistré, rien n'est envoyé. La fenêtre ci-dessous reste en anglais.</p>
+      <p class="demo-help">Un convertisseur d'unités en ligne de commande, inventé pour l'occasion&nbsp;: deux parties avec chacune ses trois pages, et sa doc. Cliquez sur un document à gauche. Cliquez sur une marque, un interrupteur, un ok, ou sur un bloc pour laisser une note. Tout se passe dans cette page&nbsp;: rien n'est enregistré, rien n'est envoyé. La fenêtre ci-dessous est en anglais.</p>
       <p class="demo-help">Le dernier groupe, <b>the method</b>, contient une vraie page de la méthode&nbsp;: le contrat de son installation, en entier, tel que le lecteur l'affiche.</p>
     </div>
 
@@ -411,8 +411,8 @@
  <div class="wrap">
   <section class="leads" aria-label="Où aller ensuite">
     <div class="leads-row">
-      <a class="lead" href="/dev/fr/method/"><b>La méthode</b><span>Les trois pages de chaque partie, la porte, et les garde-fous que l'outil applique lui-même.</span><i>Lire la méthode →</i></a>
-      <a class="lead home" href="/dev/fr/"><b>Retour à la maison</b><span>Why so serious, et ce qui en sort d'autre.</span><i>Retour au début →</i></a>
+      <a class="lead" href="/dev/fr/method/"><b>La méthode</b><span>Les trois pages de chaque partie, le contrôle, et les garde-fous que l'outil fait respecter tout seul.</span><i>Lire la méthode →</i></a>
+      <a class="lead home" href="/dev/fr/"><b>Retour à l'atelier</b><span>Why so serious, et tout ce qu'on y fait d'autre.</span><i>Retour à l'accueil →</i></a>
     </div>
   </section>
  </div>
@@ -421,8 +421,8 @@
 <footer class="foot">
   <div class="wrap row">
     <span class="name">why so serious?</span>
-    <span>Le code&nbsp;: <a href="https://github.com/whysoserious-wtf">github.com/whysoserious-wtf</a></span>
-    <span>Fait avec l'IA, à lire comme tel.</span>
+    <span>Le code&nbsp;: <a href="https://github.com/whysoserious-wtf" target="_blank" rel="noopener">github.com/whysoserious-wtf</a></span>
+    <span>Fait avec l'IA, à lire en connaissance de cause.</span>
   </div>
 </footer>
 
