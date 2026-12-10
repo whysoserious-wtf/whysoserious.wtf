@@ -21,6 +21,15 @@ Four pages, each with its French twin under `fr/`:
 
 A new version of the site goes to `dev/` first, for the owner's look, at https://whysoserious.wtf/dev/. The live pages move only on his word. Today `dev/` holds the house's new look: the same four pages and their French twins under `dev/fr/`, one stylesheet, `dev/house.css`. Its pages are marked `noindex`.
 
+`dev/` also holds a page the live site does not have yet:
+
+| Page | English | French |
+|---|---|---|
+| the drawing page, about it | `dev/drawing/index.html` | `dev/fr/drawing/index.html` |
+| the drawing page itself, a page to draw on for children (in French only) | `dev/drawing/app/index.html` | the same file |
+
+The drawing page stands alone: one file, its style and script inside, no font or file fetched from elsewhere, no network call. It keeps the drawing in the browser, on the device.
+
 ## How it goes online
 
 The host deploys this repository into the web root on every push to `main`. Edit a page, push, and it is online.
