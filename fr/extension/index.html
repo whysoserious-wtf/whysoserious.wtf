@@ -3,105 +3,41 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lorisse · l'extension VS Code · gardez la main sur un projet dont vous ne lisez pas le code</title>
-<meta name="description" content="Une extension VS Code pour un projet que vous menez avec Lorisse&nbsp;: la page du projet dans un onglet, la feuille de route et les parties, ce que la machine a dépensé, chaque page avec son état, et vos marques et vos notes écrites dans la page d'un clic.">
-<meta property="og:type" content="website">
-<meta property="og:url" content="https://whysoserious.wtf/fr/extension/">
-<meta property="og:locale" content="fr_FR">
-<meta property="og:title" content="Lorisse · l'extension VS Code">
-<meta property="og:description" content="Gardez la main sur un projet dont vous ne lisez pas le code.">
-<meta property="og:site_name" content="whysoserious.wtf">
-<meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="Lorisse · l'extension VS Code">
-<meta name="twitter:description" content="Gardez la main sur un projet dont vous ne lisez pas le code.">
-<link rel="alternate" hreflang="en" href="https://whysoserious.wtf/extension/">
-<link rel="alternate" hreflang="fr" href="https://whysoserious.wtf/fr/extension/">
-<link rel="alternate" hreflang="x-default" href="https://whysoserious.wtf/extension/">
-<script>/* the language, before the first paint: a stored choice "pv-lang" wins; else a French browser on an English page goes to the French twin; storage refused, the page stays */
-(function () { var me = "fr", twin = "/extension/";
-  try { var s = localStorage.getItem("pv-lang");
-    if (s === "fr" || s === "en") { if (s !== me) location.replace(twin + location.search + location.hash); }
-    else if (me === "en" && /^fr/i.test(navigator.language || "")) location.replace(twin + location.search + location.hash);
-  } catch (e) {}
-  document.addEventListener("click", function (e) { var a = e.target.closest && e.target.closest("a[data-lang]"); if (a) { try { localStorage.setItem("pv-lang", a.getAttribute("data-lang")); } catch (x) {} } });
-})();</script>
-<meta name="theme-color" content="#07111a" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#ebe7e0" media="(prefers-color-scheme: light)">
-<script>/* the colour setting, before the first paint: the status pages' key "pv-theme", "light" or "dark" on data-theme; Auto or nothing stored follows the system */
-(function () { var v = null; try { v = new URLSearchParams(location.search).get("theme"); } catch (e) {} if (!v) { try { v = localStorage.getItem("pv-theme"); } catch (e) {} }
-  if (v === "light" || v === "dark") document.documentElement.setAttribute("data-theme", v); })();</script>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='25' fill='%2303080d'/%3E%3Cg fill='none' stroke-width='5'%3E%3Ccircle cx='32' cy='32' r='28.5' stroke='%234cc9f0' stroke-dasharray='40 139' transform='rotate(-135 32 32)'/%3E%3Ccircle cx='32' cy='32' r='28.5' stroke='%23ffb703' stroke-dasharray='40 139' transform='rotate(-45 32 32)'/%3E%3Ccircle cx='32' cy='32' r='28.5' stroke='%239fb2c2' stroke-opacity='.45' stroke-dasharray='40 139' transform='rotate(45 32 32)'/%3E%3Ccircle cx='32' cy='32' r='28.5' stroke='%239fb2c2' stroke-opacity='.45' stroke-dasharray='40 139' transform='rotate(135 32 32)'/%3E%3C/g%3E%3Ccircle cx='32' cy='32' r='10' fill='%234cc9f0'/%3E%3Ccircle cx='29' cy='29' r='3.5' fill='%23fff' fill-opacity='.45'/%3E%3C/svg%3E">
+<title>Lorisse · l'extension VS Code · suivre un projet dont vous ne lisez pas le code</title>
+<meta name="description" content="Une extension VS Code pour un projet que vous menez avec Lorisse : la page du projet dans un onglet, la feuille de route et les parties, ce que la machine a dépensé, chaque page avec son état, et vos marques et vos notes écrites dans la page quand vous cliquez.">
+<meta name="theme-color" content="#030303">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23030303'/%3E%3Cg transform='rotate(4 16 16)'%3E%3Crect x='8' y='4' width='16' height='24' fill='%23D69A9A'/%3E%3Ctext x='16' y='24' text-anchor='middle' font-family='Arial Black,Arial,sans-serif' font-weight='900' font-size='21' fill='%230A0A0A'%3E%3F%3C/text%3E%3C/g%3E%3C/svg%3E">
+<link rel="stylesheet" href="/house.css">
 <style>
-  /* Lorisse's look: the tokens of Lorisse's shared stylesheet, the same as the status pages and the extension wear.
-     Dark on :root, light below; no colour is written outside these three blocks. */
+  /* The house's look (dev/house.css) laid on the extension's page: its old token names kept, their values the house's papers.
+     Dark only; no second hue: the states' colours are the faded papers (sage, salmon, old rose). */
   :root {
     color-scheme: dark;
-    --cb-bg: #07111a; --cb-surface: #0d1a26; --cb-surface-2: #13222f;
-    --cb-line: #1a2b3b; --cb-line-2: #2f4558;
-    --cb-ink: #e6f1fa; --cb-ink-2: #9fb4c6; --cb-ink-3: #6a8296; --cb-on-accent: #07111a;
-    --cb-blue: #4cc9f0; --cb-orange: #ffb703; --cb-orange-hi: #ffcb47; --cb-pink: #ff5c8a; --cb-green: #3ddc97;
-    --cb-blue-soft: rgba(76, 201, 240, .14); --cb-orange-soft: rgba(255, 183, 3, .14);
-    --cb-pink-soft: rgba(255, 92, 138, .14); --cb-green-soft: rgba(61, 220, 151, .14);
-    --cb-blue-edge: rgba(76, 201, 240, .45); --cb-orange-edge: rgba(255, 183, 3, .5);
-    --cb-eye-core: #03080d; --cb-eye-light: rgba(255, 255, 255, .75); --cb-eye-rim: rgba(255, 255, 255, .45); --cb-eye-off: var(--cb-line-2);
-    --cb-font-app: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    --cb-font-mono: "B612 Mono", ui-monospace, Consolas, "Courier New", monospace;
-    --cb-radius-sm: 8px; --cb-radius-md: 12px; --cb-radius-card: 14px; --cb-radius-pill: 999px;
+    --cb-bg: #030303; --cb-surface: #161618; --cb-surface-2: #1E1E21;
+    --cb-line: #2A2A2E; --cb-line-2: #3A3A3F;
+    --cb-ink: #ECE7DA; --cb-ink-2: #A9A39A; --cb-ink-3: #8A857D; --cb-on-accent: #121212;
+    --cb-blue: #A9B9B3; --cb-orange: #D9A08F; --cb-orange-hi: #F4EBD8; --cb-pink: #D69A9A; --cb-green: #9FB0B0;
+    --cb-blue-soft: rgba(169, 185, 179, .14); --cb-orange-soft: rgba(217, 160, 143, .14);
+    --cb-pink-soft: rgba(214, 154, 154, .14); --cb-green-soft: rgba(159, 176, 176, .14);
+    --cb-blue-edge: rgba(169, 185, 179, .45); --cb-orange-edge: rgba(217, 160, 143, .5);
+    --cb-eye-core: #030303; --cb-eye-light: rgba(255, 255, 255, .75); --cb-eye-rim: rgba(255, 255, 255, .45); --cb-eye-off: var(--cb-line-2);
+    --cb-font-app: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --cb-font-mono: "JetBrains Mono", ui-monospace, Consolas, "Courier New", monospace;
+    --cb-radius-sm: 4px; --cb-radius-md: 4px; --cb-radius-card: 4px; --cb-radius-pill: 4px;
     --cb-border-chip: 1.5px;
     --cb-shadow-card: 0 0 0 1px var(--cb-line);
     --cb-shadow-pop: 0 0 0 1px var(--cb-line-2), 0 24px 48px -16px rgba(0, 0, 0, .9);
     --cb-focus-ring: 2px solid var(--cb-blue); --cb-focus-offset: 2px;
     --cb-shadow-seg: 0 0 0 1px var(--cb-line), 0 2px 6px -2px rgba(0, 0, 0, .5);
   }
-  @media (prefers-color-scheme: light) {
-    :root:not([data-theme="dark"]) {
-      color-scheme: light;
-      --cb-bg: #ebe7e0; --cb-surface: #e3dfd7; --cb-surface-2: #d9d4cb;
-      --cb-line: #d0cabf; --cb-line-2: #9a9488;
-      --cb-ink: #1c2733; --cb-ink-2: #46525e; --cb-ink-3: #525c67; --cb-on-accent: #ffffff;
-      --cb-blue: #006488; --cb-orange: #824e00; --cb-orange-hi: #9a5c00; --cb-pink: #b5124f; --cb-green: #00704a;
-      --cb-blue-soft: rgba(0, 100, 136, .10); --cb-orange-soft: rgba(130, 78, 0, .10);
-      --cb-pink-soft: rgba(181, 18, 79, .09); --cb-green-soft: rgba(0, 112, 74, .10);
-      --cb-blue-edge: rgba(0, 100, 136, .5); --cb-orange-edge: rgba(130, 78, 0, .5);
-      --cb-shadow-seg: 0 0 0 1px var(--cb-line), 0 2px 6px -2px rgba(28, 39, 51, .18);
-      --cb-shadow-pop: 0 0 0 1px var(--cb-line-2), 0 24px 48px -16px rgba(28, 39, 51, .28);
-    }
-  }
-  :root[data-theme="light"] {
-    color-scheme: light;
-    --cb-bg: #ebe7e0; --cb-surface: #e3dfd7; --cb-surface-2: #d9d4cb;
-    --cb-line: #d0cabf; --cb-line-2: #9a9488;
-    --cb-ink: #1c2733; --cb-ink-2: #46525e; --cb-ink-3: #525c67; --cb-on-accent: #ffffff;
-    --cb-blue: #006488; --cb-orange: #824e00; --cb-orange-hi: #9a5c00; --cb-pink: #b5124f; --cb-green: #00704a;
-    --cb-blue-soft: rgba(0, 100, 136, .10); --cb-orange-soft: rgba(130, 78, 0, .10);
-    --cb-pink-soft: rgba(181, 18, 79, .09); --cb-green-soft: rgba(0, 112, 74, .10);
-    --cb-blue-edge: rgba(0, 100, 136, .5); --cb-orange-edge: rgba(130, 78, 0, .5);
-    --cb-shadow-seg: 0 0 0 1px var(--cb-line), 0 2px 6px -2px rgba(28, 39, 51, .18);
-    --cb-shadow-pop: 0 0 0 1px var(--cb-line-2), 0 24px 48px -16px rgba(28, 39, 51, .28);
-  }
-  * { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
-  body { margin: 0; background: var(--cb-bg); color: var(--cb-ink); font-family: var(--cb-font-app);
-    font-size: 17px; line-height: 1.55; -webkit-font-smoothing: antialiased; overflow-wrap: anywhere; }
-  a { color: var(--cb-blue); text-decoration: none; }
-  a:hover { text-decoration: underline; text-underline-offset: 2px; }
-  a:focus-visible { outline: var(--cb-focus-ring); outline-offset: 2px; }
-  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 16px; }
+  body { line-height: 1.55; overflow-wrap: anywhere; }
+  a { text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  /* the house's names this page also uses, put back to this page's meaning */
+  .hero { text-align: left; overflow: visible; position: static; }
+  .mg .card { display: block; transform: none; gap: 0; color: var(--cb-ink); }
 
-  /* the header: the brand, then the four pages; the current one marked as the status pages mark their tab */
-  header { position: sticky; top: 0; z-index: 5; backdrop-filter: blur(10px);
-    background: color-mix(in srgb, var(--cb-bg) 86%, transparent); border-bottom: 1px solid var(--cb-line); }
-  .nav { display: flex; align-items: center; justify-content: space-between; min-height: 60px; gap: 10px 16px; flex-wrap: wrap; padding: 8px 16px; }
-  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: .2px; color: var(--cb-ink); }
-  .brand:hover { text-decoration: none; }
-  .brand small { color: var(--cb-ink-3); font-weight: 400; font-size: inherit; }
-  .nav nav { display: flex; gap: 8px 18px; font-size: 15px; flex-wrap: wrap; }
-  .nav nav a { color: var(--cb-ink-2); white-space: nowrap; padding: 2px 0; border-bottom: 2px solid transparent; }
-  .nav nav a:hover { color: var(--cb-ink); text-decoration: none; }
-  .nav nav a[aria-current="page"] { color: var(--cb-ink); font-weight: 600; border-bottom-color: var(--cb-blue); }
-  .nav nav { align-items: center; }
-  .nav nav a.eye-item { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
-  .nav nav a.eye-item .cb-eye { width: 16px; height: 16px; }
   /* the way on: two large buttons at the end of the page, stacked on a phone */
   section.leads { border-top: 1px solid var(--cb-line); }
   .leads-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
@@ -114,17 +50,6 @@
   a.lead b { font-size: 24px; font-weight: 800; letter-spacing: -.01em; }
   a.lead span { color: var(--cb-ink-2); font-size: 15.5px; }
   a.lead i { margin-top: auto; font-style: normal; color: var(--cb-blue); font-weight: 600; font-size: 15px; }
-  .nav-r { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 20px; }
-  @media (max-width: 640px) { .nav-r { width: 100%; justify-content: space-between; } .nav nav { font-size: 14px; gap: 6px 14px; } }
-  /* the colour setting: the status pages' own switch, the same storage key, attribute and values */
-  .cb-seg { display: inline-flex; padding: 2px; border-radius: var(--cb-radius-pill); background: var(--cb-surface-2); box-shadow: var(--cb-shadow-seg); }
-  .cb-seg-item { min-height: 26px; padding: 2px 10px; border: 0; border-radius: var(--cb-radius-pill); background: transparent; color: var(--cb-ink-2); font: 600 12px/1.4 var(--cb-font-app); cursor: pointer; }
-  .cb-seg-item[aria-pressed="true"] { background: var(--cb-ink); color: var(--cb-bg); }
-  .cb-seg-item:focus-visible { outline: var(--cb-focus-ring); outline-offset: var(--cb-focus-offset); }
-  .ctl { display: flex; align-items: center; gap: 10px; }
-  a.cb-seg-item { display: inline-flex; align-items: center; }
-  a.cb-seg-item:hover { text-decoration: none; color: var(--cb-ink); }
-  a.cb-seg-item[aria-current="true"] { background: var(--cb-ink); color: var(--cb-bg); }
 
   .cb-eye { position: relative; display: inline-block; flex: none; width: 28px; height: 28px; border-radius: 50%; vertical-align: middle; }
   .cb-eye-off, .cb-eye-off-in, .cb-eye-q { position: absolute; inset: 0; border-radius: 50%; }
@@ -364,88 +289,83 @@
   .nbox button.add { background: var(--cb-blue); border-color: var(--cb-blue); color: var(--cb-on-accent); }
   .rd-end { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--cb-line); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 13px; color: var(--cb-ink-3); }
 
-  .stands { padding: 28px 0 40px; border-top: 1px solid var(--cb-line); color: var(--cb-ink-2); font-size: 15px; }
-  footer { padding: 40px 0 60px; border-top: 1px solid var(--cb-line); color: var(--cb-ink-3); font-size: 14px; }
-  footer .row2 { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
-  footer a { color: var(--cb-ink-2); }
+  /* the house's headings: Special Elite, one weight, no tight tracking */
+  h1, h2, h3, a.lead b { font-family: var(--f-head); font-weight: 400; letter-spacing: 0; }
+  .rest { display: inline-block; margin: 0 0 14px; padding: 4px 10px; background: var(--sand); color: var(--on-paper); font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; transform: rotate(-1.5deg); }
 </style>
 </head>
 <body>
-<header>
-  <div class="wrap nav">
-    <a class="brand" href="/fr/"><span class="cb-eye" role="img" aria-label="L'œil de Lorisse"><span class="cb-eye-off"></span><span class="cb-eye-off-in"></span><span class="cb-eye-q cb-eye-q--1"></span><span class="cb-eye-q cb-eye-q--2"></span><span class="cb-eye-core"><span class="cb-eye-pupil"><span class="cb-eye-inner"></span></span></span></span> whysoserious.wtf <small>/extension</small></a>
-    <div class="nav-r">
-    <nav aria-label="Les pages">
-      <a href="/fr/">Lorisse</a>
+<header class="top">
+  <div class="wrap bar">
+    <a class="home-link" href="/fr/" aria-label="why so serious?"><span class="wss wss-small" aria-hidden="true"><span class="k k1 fa pc">W</span><span class="k k2 fb pc">h</span><span class="k k3 fo pb">y</span><span class="sp"></span><span class="k k4 fw pm">s</span><span class="k k5 fr pc">o</span><span class="sp"></span><span class="k k6 fg pc">s</span><span class="k k7 fb pg">e</span><span class="k k8 fa ps">r</span><span class="k k9 fn pc">i</span><span class="k k10 fr pc">o</span><span class="k k11 fo pg2">u</span><span class="k k12 fe pl">s</span><span class="k k13 fw pr">?</span></span></a>
+    <nav class="tabs" aria-label="Les pages">
       <a href="/fr/method/">La méthode</a>
+      <a href="/fr/lorisse/">Lorisse</a>
       <a href="/fr/extension/" aria-current="page">L'extension</a>
-      <a href="/method/status/project_page.html">Avancement</a>
-      <a class="eye-item" href="/fr/lorisse/" title="L'œil de Lorisse, ses humeurs et ses couleurs"><span class="cb-eye" aria-hidden="true"><span class="cb-eye-off"></span><span class="cb-eye-off-in"></span><span class="cb-eye-q cb-eye-q--1"></span><span class="cb-eye-q cb-eye-q--2"></span><span class="cb-eye-core"><span class="cb-eye-pupil"><span class="cb-eye-inner"></span></span></span></span>L'œil</a>
     </nav>
-    <div class="ctl">
-    <div class="cb-seg" id="lang" role="group" aria-label="Langue"><a class="cb-seg-item" href="/fr/extension/" hreflang="fr" lang="fr" data-lang="fr" aria-current="true">FR</a><a class="cb-seg-item" href="/extension/" hreflang="en" lang="en" data-lang="en">EN</a></div>
-    <div class="cb-seg" id="theme" role="group" aria-label="Thème"><button class="cb-seg-item" type="button" data-value="auto">Auto</button><button class="cb-seg-item" type="button" data-value="light">Clair</button><button class="cb-seg-item" type="button" data-value="dark">Sombre</button></div>
-    </div>
-    </div>
   </div>
 </header>
 
 <main>
  <div class="wrap">
+  <p class="lang"><a href="/extension/" hreflang="en" lang="en">EN</a><span aria-hidden="true">·</span><a href="/fr/extension/" hreflang="fr" lang="fr" aria-current="page">FR</a></p>
+
   <div class="hero">
+    <span class="rest">Au repos</span>
     <div class="kicker">Lorisse · pour VS Code</div>
+    <p class="lede" style="margin:0 0 14px"><b>Elle est au repos.</b> Elle marche, mais on ne construira plus rien dessus&nbsp;: ce qu'elle fait part dans l'application Claude, et c'est là qu'on lit et qu'on marque les pages.</p>
     <h1>Une extension VS Code pour un projet que vous menez <em>avec Lorisse</em>.</h1>
-    <p class="lede">Elle vous garde la main sur un projet dont vous ne lisez pas le code&nbsp;: <b>où il en est, ce qui attend votre lecture, ce que la machine a dépensé.</b> Vous lisez les pages et vous les marquez, dans la même fenêtre que Claude Code.</p>
-    <p class="small">Elle n'écrit dans une page que sur votre clic, avec un Undo. Elle n'exécute rien du dépôt et n'ouvre aucune connexion réseau.</p>
-    <a class="cta" href="#demo">L'essayer sur un projet imaginaire <span aria-hidden="true">↓</span></a>
+    <p class="lede">Elle vous permet de suivre un projet dont vous ne lisez pas le code&nbsp;: <b>où il en est, ce qui attend que vous le lisiez, ce que la machine a dépensé.</b> Vous lisez les pages et vous les marquez, dans la même fenêtre que Claude Code.</p>
+    <p class="small">Elle n'écrit dans une page que si vous cliquez, et un bouton Undo permet de revenir en arrière. Elle n'exécute rien du dépôt, et ne se connecte à rien.</p>
+    <a class="cta" href="#demo">Essayez-la sur un projet inventé <span aria-hidden="true">↓</span></a>
   </div>
 
   <section id="install">
-    <h2>Installation</h2>
+    <h2>L'installer</h2>
     <div class="install">
-      <p>Pour l'instant, l'extension se présente sous la forme d'un fichier de paquet, remis avec le dépôt de la méthode. Une commande l'installe, puis vous redémarrez VS Code&nbsp;:</p>
+      <p>Pour l'instant, l'extension arrive sous forme de fichier paquet, fourni avec le dépôt de la méthode. Une commande pour l'installer, puis vous redémarrez VS Code&nbsp;:</p>
       <p><code>code --install-extension lorisse-&lt;version&gt;.vsix</code></p>
-      <p>Une fois sur la place de marché de VS Code, trois clics suffiront&nbsp;: ouvrez la vue <b>Extensions</b>, cherchez <b>Lorisse</b>, cliquez sur <b>Install</b>.</p>
+      <p>Quand elle sera sur le Marketplace de VS Code, ce sera trois clics&nbsp;: ouvrez la vue <b>Extensions</b>, cherchez <b>Lorisse</b>, cliquez sur <b>Install</b>.</p>
     </div>
   </section>
 
   <section id="track">
-    <h2>Gardez la main sur le projet</h2>
-    <p class="sub">La page du projet s'ouvre dans un onglet de la fenêtre. Elle est produite par la copie des scripts de la méthode que l'extension embarque, jamais par un script du dépôt. Ici, la gate est le contrôle qui lance tous les tests.</p>
+    <h2>Suivre le projet</h2>
+    <p class="sub">La page du projet s'ouvre dans un onglet. C'est l'extension qui la fabrique, avec sa propre copie des scripts de la méthode, jamais avec un script du dépôt.</p>
     <div class="grid">
       <div class="tile orange">
         <div class="n">le tableau de bord</div>
-        <h3>Où en sont les choses</h3>
-        <p>Le dernier passage de la gate, ce qui vous attend, et les parties avec leur étape. Une page qu'il nomme s'ouvre dans le lecteur.</p>
+        <h3>Où on en est</h3>
+        <p>Le dernier résultat du contrôle, ce qui vous attend, et les parties avec leur étape. Quand il cite une page, elle s'ouvre dans le lecteur.</p>
       </div>
       <div class="tile blue">
         <div class="n">la feuille de route et les parties</div>
-        <h3>Ce sur quoi on travaille</h3>
-        <p>La feuille de route, c'est le travail dans l'ordre. Les parties en sont la vue de près&nbsp;: chacune, une fois ouverte, montre ses trois pages, son étape, vos marques et les étapes de son parcours.</p>
+        <h3>Ce qui est en cours</h3>
+        <p>La feuille de route, c'est le travail dans l'ordre. Les parties, c'est la même chose vue de plus près&nbsp;: ouvrez-en une, vous voyez ses trois pages, son étape, vos marques et les étapes de sa vérification à la main.</p>
       </div>
       <div class="tile green">
         <div class="n">les tokens</div>
         <h3>Ce que la machine a dépensé</h3>
-        <p>Aujourd'hui, les sept derniers jours et les trente derniers, chacun réparti par modèle, comptés d'après les propres relevés de Claude Code sur cette machine.</p>
-        <p>Les dollars sont les tarifs publics de l'API, pas votre facture, et la vue le dit.</p>
+        <p>Aujourd'hui, sur sept jours et sur trente, avec le détail par modèle, d'après ce que Claude Code enregistre lui-même sur cette machine.</p>
+        <p>Les dollars, ce sont les prix catalogue de l'API, pas votre facture, et l'écran le précise.</p>
       </div>
     </div>
   </section>
 
   <section id="stages">
     <h2>Les états d'une page</h2>
-    <p class="sub">Chaque page de la méthode porte une ligne sous son titre&nbsp;: qui l'a écrite, et votre marque. L'extension montre cet état partout où la page apparaît&nbsp;: un signe et quelques mots dans la liste, une pastille dans l'en-tête de la page. Les pastilles sont celles de l'extension, en anglais, comme elle les écrit.</p>
+    <p class="sub">Chaque page de la méthode a une ligne sous son titre&nbsp;: qui l'a écrite, et votre marque. L'extension affiche cet état partout où la page apparaît&nbsp;: un signe et quelques mots dans la liste, une pastille en haut de la page. Les pastilles restent en anglais, comme dans l'extension.</p>
     <div class="stages">
-      <div class="stage"><span class="chip s-never"><i class="st st-never"></i>never read</span><p><b>S'affiche</b> en gris, avec les minutes que la lecture demande.</p><p><b>Demande</b> votre première lecture.</p></div>
-      <div class="stage"><span class="chip s-read"><i class="st st-read"></i>read · 11-18</span><p><b>S'affiche</b> en bleu, avec le jour de votre lecture.</p><p><b>Demande</b> rien. À vous de la marquer plus loin.</p></div>
-      <div class="stage"><span class="chip s-ok"><i class="st st-ok"></i>ok · 11-18</span><p><b>S'affiche</b> en vert&nbsp;: vous êtes d'accord.</p><p><b>Demande</b> rien, jusqu'à ce que son texte change.</p></div>
-      <div class="stage"><span class="chip s-rework"><i class="st st-rework"></i>to rework</span><p><b>S'affiche</b> en rose, «&nbsp;attend Lorisse&nbsp;».</p><p><b>Demande</b> à Lorisse de la modifier comme vos notes le disent, et de répondre à chaque note juste dessous.</p></div>
-      <div class="stage"><span class="chip s-changed"><i class="st st-changed"></i>changed since your mark</span><p><b>S'affiche</b> en orange. Elle s'ouvre sur ses changements, dits en mots.</p><p><b>Demande</b> votre lecture de ce qui a changé. Chaque changement peut recevoir son ok.</p></div>
-      <div class="stage"><span class="chip s-answered"><i class="st st-answered"></i>answered</span><p><b>S'affiche</b> «&nbsp;1 answer · your read&nbsp;»&nbsp;: Lorisse a répondu à une note de vous.</p><p><b>Demande</b> votre lecture de la réponse&nbsp;: un ok, ou une réplique.</p></div>
+      <div class="stage"><span class="chip s-never"><i class="st st-never"></i>never read</span><p><b>À l'écran&nbsp;:</b> en gris, avec le temps qu'il faut pour la lire.</p><p><b>Attend</b> que vous la lisiez une première fois.</p></div>
+      <div class="stage"><span class="chip s-read"><i class="st st-read"></i>read · 11-18</span><p><b>À l'écran&nbsp;:</b> en bleu, avec le jour où vous l'avez lue.</p><p><b>N'attend</b> rien. Libre à vous de lui mettre ensuite une autre marque.</p></div>
+      <div class="stage"><span class="chip s-ok"><i class="st st-ok"></i>ok · 11-18</span><p><b>À l'écran&nbsp;:</b> en vert, vous êtes d'accord avec elle.</p><p><b>N'attend</b> rien, tant que son texte ne change pas.</p></div>
+      <div class="stage"><span class="chip s-rework"><i class="st st-rework"></i>to rework</span><p><b>À l'écran&nbsp;:</b> en rose, «&nbsp;attend Lorisse&nbsp;».</p><p><b>Attend</b> que Lorisse la reprenne comme le disent vos notes, et qu'elle réponde sous chacune.</p></div>
+      <div class="stage"><span class="chip s-changed"><i class="st st-changed"></i>changed since your mark</span><p><b>À l'écran&nbsp;:</b> en orange. Elle s'ouvre sur ce qui a changé, expliqué avec des mots.</p><p><b>Attend</b> que vous lisiez ce qui a changé. Vous pouvez valider chaque changement.</p></div>
+      <div class="stage"><span class="chip s-answered"><i class="st st-answered"></i>answered</span><p><b>À l'écran&nbsp;:</b> «&nbsp;1 answer · your read&nbsp;»&nbsp;: Lorisse a répondu à l'une de vos notes.</p><p><b>Attend</b> que vous lisiez la réponse&nbsp;: vous la validez, ou vous répondez.</p></div>
     </div>
     <div class="marking">
-      <p><b>Comment vous marquez.</b> Trois boutons sur la page elle-même, dans son en-tête et à nouveau à sa fin&nbsp;: <span class="btnlike">Read</span> <span class="btnlike">Ok</span> <span class="btnlike">To rework</span>. Un clic écrit la ligne sous le titre, et rien d'autre dans la page. Undo la remet comme avant&nbsp;; Next ouvre la prochaine page qui attend.</p>
-      <p><b>Comment vous laissez une note.</b> Cliquez sur un bloc et tapez. Votre note s'écrit dans la page, sous ce bloc. Lorisse y répond dessous au cours d'une session, et les deux s'affichent comme une seule fiche à côté du texte, jamais dedans.</p>
+      <p><b>Pour marquer une page.</b> Trois boutons sur la page même, en haut et encore en bas&nbsp;: <span class="btnlike">Read</span> <span class="btnlike">Ok</span> <span class="btnlike">To rework</span>. Un clic écrit la ligne sous le titre, et ne touche à rien d'autre dans la page. Undo remet tout comme avant&nbsp;; Next ouvre la page suivante qui vous attend.</p>
+      <p><b>Pour laisser une note.</b> Cliquez sur un bloc et tapez. Votre note s'écrit dans la page, sous ce bloc. Lorisse y répond juste en dessous, pendant une session, et la note et sa réponse s'affichent ensemble sur une seule fiche, à côté du texte, jamais dedans.</p>
     </div>
   </section>
  </div>
@@ -453,13 +373,12 @@
   <section id="demo" class="demo-sec">
     <div class="wrap">
       <h2>Essayez-la</h2>
-      <p class="demo-help"><b>La fenêtre ci-dessous reste en anglais</b>, tout comme l'extension et les pages du projet.</p>
-      <p class="demo-help">Un convertisseur d'unités imaginaire en ligne de commande&nbsp;: deux parties avec leurs trois pages chacune, et sa documentation. Cliquez sur un document à gauche. Cliquez sur une marque, un interrupteur, un ok, ou sur un bloc pour laisser une note. Tout reste dans cette page&nbsp;: rien n'est enregistré, rien n'est envoyé.</p>
-      <p class="demo-help">Le dernier groupe, <b>the method</b>, contient une vraie page de la méthode&nbsp;: le CONTRACT de son installation, en entier, tel que le lecteur l'affiche.</p>
+      <p class="demo-help">Un convertisseur d'unités en ligne de commande, inventé pour l'occasion&nbsp;: deux parties avec chacune ses trois pages, et sa doc. Cliquez sur un document à gauche. Cliquez sur une marque, un interrupteur, un ok, ou sur un bloc pour laisser une note. Tout se passe dans cette page&nbsp;: rien n'est enregistré, rien n'est envoyé. La fenêtre ci-dessous est en anglais.</p>
+      <p class="demo-help">Le dernier groupe, <b>the method</b>, contient une vraie page de la méthode&nbsp;: le contrat de son installation, en entier, tel que le lecteur l'affiche.</p>
     </div>
 
     <div class="win-out">
-      <div class="win" id="demo-app" role="region" aria-label="La démo&nbsp;: une fenêtre VS Code avec la barre latérale de l'extension et son lecteur">
+      <div class="win" id="demo-app" role="region" aria-label="La démo : une fenêtre VS Code avec la barre latérale de l'extension et son lecteur">
         <div class="win-title">
           <span class="win-menu" aria-hidden="true"><span class="cb-eye"><span class="cb-eye-off"></span><span class="cb-eye-off-in"></span><span class="cb-eye-q cb-eye-q--1"></span><span class="cb-eye-q cb-eye-q--2"></span><span class="cb-eye-core"><span class="cb-eye-pupil"><span class="cb-eye-inner"></span></span></span></span><span>File</span><span>Edit</span><span>Selection</span><span>View</span><span>Go</span><span>Terminal</span><span>Help</span></span>
           <span class="win-name" id="win-name"></span>
@@ -476,7 +395,7 @@
             <span class="low"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="9" r="4"/><path d="M4.5 20c1.5-4 4.5-5.5 7.5-5.5s6 1.5 7.5 5.5"/></svg></span>
             <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></span>
           </div>
-          <div class="dl" id="dl" aria-label="Documents and notes"></div>
+          <div class="dl" id="dl" aria-label="Documents et notes"></div>
           <div class="ed">
             <div class="ed-tabs" id="ed-tabs"></div>
             <div class="rd" id="rd" aria-live="polite"></div>
@@ -489,21 +408,20 @@
   </section>
 
  <div class="wrap">
-  <div class="stands">Avancement&nbsp;: <a href="/extension/status/project_page.html">la page de projet de l'extension</a>, générée par ses propres scripts.</div>
-
   <section class="leads" aria-label="Où aller ensuite">
     <div class="leads-row">
-      <a class="lead" href="/fr/method/"><b>La méthode</b><span>Les trois pages de chaque partie, la gate, et les garde-fous que l'outil applique lui-même.</span><i>Lire la méthode →</i></a>
-      <a class="lead home" href="/fr/"><b>Retour à Lorisse</b><span>Ce qu'est Lorisse, à qui elle s'adresse, et où elle s'arrête.</span><i>Retour au début →</i></a>
+      <a class="lead" href="/fr/method/"><b>La méthode</b><span>Les trois pages de chaque partie, le contrôle, et les garde-fous que l'outil fait respecter tout seul.</span><i>Lire la méthode →</i></a>
+      <a class="lead home" href="/fr/"><b>Retour à la maison</b><span>Why so serious, et tout ce qu'on y fait d'autre.</span><i>Retour à l'accueil →</i></a>
     </div>
   </section>
  </div>
 </main>
 
-<footer>
-  <div class="wrap row2">
-    <span><a href="/fr/">whysoserious.wtf</a> · Lorisse, l'extension · écrit par l'agent</span>
-    <span>VS Code · Windows · fait avec l'IA, à lire comme tel</span>
+<footer class="foot">
+  <div class="wrap row">
+    <span class="name">why so serious?</span>
+    <span>Le code&nbsp;: <a href="https://github.com/whysoserious-wtf" target="_blank" rel="noopener">github.com/whysoserious-wtf</a></span>
+    <span>Fait avec l'IA, à lire en connaissance de cause.</span>
   </div>
 </footer>
 
@@ -1125,24 +1043,6 @@
   });
 
   draw();
-})();
-</script>
-<script>
-/* the colour setting: Auto follows the system; Light and Dark are kept in this browser under the status pages' own key */
-(function () {
-  var g = document.getElementById("theme"); if (!g) return;
-  function set(v, save) {
-    if (v === "light" || v === "dark") document.documentElement.setAttribute("data-theme", v);
-    else { document.documentElement.removeAttribute("data-theme"); v = "auto"; }
-    var bs = g.querySelectorAll("[data-value]");
-    for (var i = 0; i < bs.length; i++) bs[i].setAttribute("aria-pressed", String(bs[i].getAttribute("data-value") === v));
-    if (save) { try { localStorage.setItem("pv-theme", v); } catch (e) { /* storage may be off */ } }
-  }
-  g.addEventListener("click", function (e) { var b = e.target.closest("[data-value]"); if (b) set(b.getAttribute("data-value"), true); });
-  window.addEventListener("storage", function (e) { if (e.key === "pv-theme") set(e.newValue || "auto", false); });
-  var v = null; try { v = new URLSearchParams(location.search).get("theme"); } catch (e) {}
-  if (!v) { try { v = localStorage.getItem("pv-theme"); } catch (e) { /* storage may be off */ } }
-  set(v || "auto", false);
 })();
 </script>
 </body>

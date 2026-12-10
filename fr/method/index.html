@@ -3,335 +3,101 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lorisse · la méthode · lisez trois pages, pas le code</title>
-<meta name="description" content="La méthode de Lorisse, pour Claude Code&nbsp;: chaque partie d'un projet a trois pages courtes, README, CONTRACT et VALIDATION, que vous lisez à la place du code. Un tableau dit ce qu'un agent peut modifier, des hooks le font respecter, une gate dit vert ou rouge.">
-<meta property="og:type" content="website">
-<meta property="og:url" content="https://whysoserious.wtf/fr/method/">
-<meta property="og:locale" content="fr_FR">
-<meta property="og:title" content="Lorisse · la méthode">
-<meta property="og:description" content="Vous ne pouvez pas lire tout le code qu'un agent écrit. Vous pouvez lire trois pages courtes par partie et faire une validation à la main.">
-<meta property="og:site_name" content="whysoserious.wtf">
-<meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="Lorisse · la méthode">
-<meta name="twitter:description" content="Lisez trois pages, pas le code.">
-<link rel="alternate" hreflang="en" href="https://whysoserious.wtf/method/">
-<link rel="alternate" hreflang="fr" href="https://whysoserious.wtf/fr/method/">
-<link rel="alternate" hreflang="x-default" href="https://whysoserious.wtf/method/">
-<script>/* the language, before the first paint: a stored choice "pv-lang" wins; else a French browser on an English page goes to the French twin; storage refused, the page stays */
-(function () { var me = "fr", twin = "/method/";
-  try { var s = localStorage.getItem("pv-lang");
-    if (s === "fr" || s === "en") { if (s !== me) location.replace(twin + location.search + location.hash); }
-    else if (me === "en" && /^fr/i.test(navigator.language || "")) location.replace(twin + location.search + location.hash);
-  } catch (e) {}
-  document.addEventListener("click", function (e) { var a = e.target.closest && e.target.closest("a[data-lang]"); if (a) { try { localStorage.setItem("pv-lang", a.getAttribute("data-lang")); } catch (x) {} } });
-})();</script>
-<meta name="theme-color" content="#07111a" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#ebe7e0" media="(prefers-color-scheme: light)">
-<script>/* the colour setting, before the first paint: the status pages' key "pv-theme", "light" or "dark" on data-theme; Auto or nothing stored follows the system */
-(function () { var v = null; try { v = new URLSearchParams(location.search).get("theme"); } catch (e) {} if (!v) { try { v = localStorage.getItem("pv-theme"); } catch (e) {} }
-  if (v === "light" || v === "dark") document.documentElement.setAttribute("data-theme", v); })();</script>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='25' fill='%2303080d'/%3E%3Cg fill='none' stroke-width='5'%3E%3Ccircle cx='32' cy='32' r='28.5' stroke='%234cc9f0' stroke-dasharray='40 139' transform='rotate(-135 32 32)'/%3E%3Ccircle cx='32' cy='32' r='28.5' stroke='%23ffb703' stroke-dasharray='40 139' transform='rotate(-45 32 32)'/%3E%3Ccircle cx='32' cy='32' r='28.5' stroke='%239fb2c2' stroke-opacity='.45' stroke-dasharray='40 139' transform='rotate(45 32 32)'/%3E%3Ccircle cx='32' cy='32' r='28.5' stroke='%239fb2c2' stroke-opacity='.45' stroke-dasharray='40 139' transform='rotate(135 32 32)'/%3E%3C/g%3E%3Ccircle cx='32' cy='32' r='10' fill='%234cc9f0'/%3E%3Ccircle cx='29' cy='29' r='3.5' fill='%23fff' fill-opacity='.45'/%3E%3C/svg%3E">
-<style>
-  /* Lorisse's look: the tokens of Lorisse's shared stylesheet, the same as the status pages wear.
-     Dark on :root, light below; no colour is written outside these three blocks. */
-  :root {
-    color-scheme: dark;
-    --cb-bg: #07111a; --cb-surface: #0d1a26; --cb-surface-2: #13222f;
-    --cb-line: #1a2b3b; --cb-line-2: #2f4558;
-    --cb-ink: #e6f1fa; --cb-ink-2: #9fb4c6; --cb-ink-3: #6a8296; --cb-on-accent: #07111a;
-    --cb-blue: #4cc9f0; --cb-orange: #ffb703; --cb-orange-hi: #ffcb47; --cb-pink: #ff5c8a; --cb-green: #3ddc97;
-    --cb-blue-soft: rgba(76, 201, 240, .14); --cb-orange-soft: rgba(255, 183, 3, .14);
-    --cb-pink-soft: rgba(255, 92, 138, .14); --cb-green-soft: rgba(61, 220, 151, .14);
-    --cb-blue-edge: rgba(76, 201, 240, .45); --cb-orange-edge: rgba(255, 183, 3, .5);
-    --cb-eye-core: #03080d; --cb-eye-light: rgba(255, 255, 255, .75); --cb-eye-rim: rgba(255, 255, 255, .45); --cb-eye-off: var(--cb-line-2);
-    --cb-font-app: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    --cb-font-mono: "B612 Mono", ui-monospace, Consolas, "Courier New", monospace;
-    --cb-radius-sm: 8px; --cb-radius-md: 12px; --cb-radius-card: 14px; --cb-radius-pill: 999px;
-    --cb-border-chip: 1.5px;
-    --cb-shadow-card: 0 0 0 1px var(--cb-line);
-    --cb-focus-ring: 2px solid var(--cb-blue); --cb-focus-offset: 2px;
-    --cb-shadow-seg: 0 0 0 1px var(--cb-line), 0 2px 6px -2px rgba(0, 0, 0, .5);
-  }
-  @media (prefers-color-scheme: light) {
-    :root:not([data-theme="dark"]) {
-      color-scheme: light;
-      --cb-bg: #ebe7e0; --cb-surface: #e3dfd7; --cb-surface-2: #d9d4cb;
-      --cb-line: #d0cabf; --cb-line-2: #9a9488;
-      --cb-ink: #1c2733; --cb-ink-2: #46525e; --cb-ink-3: #525c67; --cb-on-accent: #ffffff;
-      --cb-blue: #006488; --cb-orange: #824e00; --cb-orange-hi: #9a5c00; --cb-pink: #b5124f; --cb-green: #00704a;
-      --cb-blue-soft: rgba(0, 100, 136, .10); --cb-orange-soft: rgba(130, 78, 0, .10);
-      --cb-pink-soft: rgba(181, 18, 79, .09); --cb-green-soft: rgba(0, 112, 74, .10);
-      --cb-blue-edge: rgba(0, 100, 136, .5); --cb-orange-edge: rgba(130, 78, 0, .5);
-    --cb-shadow-seg: 0 0 0 1px var(--cb-line), 0 2px 6px -2px rgba(28, 39, 51, .18);
-    }
-  }
-  :root[data-theme="light"] {
-    color-scheme: light;
-    --cb-bg: #ebe7e0; --cb-surface: #e3dfd7; --cb-surface-2: #d9d4cb;
-    --cb-line: #d0cabf; --cb-line-2: #9a9488;
-    --cb-ink: #1c2733; --cb-ink-2: #46525e; --cb-ink-3: #525c67; --cb-on-accent: #ffffff;
-    --cb-blue: #006488; --cb-orange: #824e00; --cb-orange-hi: #9a5c00; --cb-pink: #b5124f; --cb-green: #00704a;
-    --cb-blue-soft: rgba(0, 100, 136, .10); --cb-orange-soft: rgba(130, 78, 0, .10);
-    --cb-pink-soft: rgba(181, 18, 79, .09); --cb-green-soft: rgba(0, 112, 74, .10);
-    --cb-blue-edge: rgba(0, 100, 136, .5); --cb-orange-edge: rgba(130, 78, 0, .5);
-    --cb-shadow-seg: 0 0 0 1px var(--cb-line), 0 2px 6px -2px rgba(28, 39, 51, .18);
-  }
-  * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
-  body { margin: 0; background: var(--cb-bg); color: var(--cb-ink); font-family: var(--cb-font-app);
-    font-size: 17px; line-height: 1.55; -webkit-font-smoothing: antialiased; overflow-wrap: anywhere; }
-  a { color: var(--cb-blue); text-decoration: none; }
-  a:hover { text-decoration: underline; text-underline-offset: 2px; }
-  a:focus-visible { outline: var(--cb-focus-ring); outline-offset: 2px; }
-  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 16px; }
-
-  /* the header: the brand, then the four pages; the current one marked as the status pages mark their tab */
-  header { position: sticky; top: 0; z-index: 5; backdrop-filter: blur(10px);
-    background: color-mix(in srgb, var(--cb-bg) 86%, transparent); border-bottom: 1px solid var(--cb-line); }
-  .nav { display: flex; align-items: center; justify-content: space-between; min-height: 60px; gap: 10px 16px; flex-wrap: wrap; padding: 8px 16px; }
-  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: .2px; color: var(--cb-ink); }
-  .brand:hover { text-decoration: none; }
-  .brand small { color: var(--cb-ink-3); font-weight: 400; font-size: inherit; }
-  .nav nav { display: flex; gap: 8px 18px; font-size: 15px; flex-wrap: wrap; }
-  .nav nav a { color: var(--cb-ink-2); white-space: nowrap; padding: 2px 0; border-bottom: 2px solid transparent; }
-  .nav nav a:hover { color: var(--cb-ink); text-decoration: none; }
-  .nav nav a[aria-current="page"] { color: var(--cb-ink); font-weight: 600; border-bottom-color: var(--cb-blue); }
-  .nav nav { align-items: center; }
-  .nav nav a.eye-item { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
-  .nav nav a.eye-item .cb-eye { width: 16px; height: 16px; }
-  /* the way on: two large buttons at the end of the page, stacked on a phone */
-  section.leads { border-top: 1px solid var(--cb-line); }
-  .leads-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-  @media (max-width: 640px) { .leads-row { grid-template-columns: minmax(0, 1fr); } }
-  a.lead { display: flex; flex-direction: column; gap: 6px; min-height: 132px; padding: 22px 24px; border-radius: var(--cb-radius-card); background: var(--cb-surface); box-shadow: var(--cb-shadow-card); border-top: 3px solid var(--cb-orange); color: var(--cb-ink); }
-  a.lead.ext { border-top-color: var(--cb-blue); }
-  a.lead.home { border-top-color: var(--cb-green); }
-  a.lead:hover { text-decoration: none; background: var(--cb-surface-2); }
-  a.lead:focus-visible { outline: var(--cb-focus-ring); outline-offset: 3px; }
-  a.lead b { font-size: 24px; font-weight: 800; letter-spacing: -.01em; }
-  a.lead span { color: var(--cb-ink-2); font-size: 15.5px; }
-  a.lead i { margin-top: auto; font-style: normal; color: var(--cb-blue); font-weight: 600; font-size: 15px; }
-  /* the rules that came from something going wrong: a date, then the story and the rule */
-  .learned { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; max-width: 74ch; }
-  .learned li { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 4px 18px; color: var(--cb-ink-2); font-size: 16px; }
-  .learned time, .learned .nd { font: 13px/1.9 var(--cb-font-mono); color: var(--cb-orange); }
-  .learned .nd { color: var(--cb-ink-3); }
-  .learned b { color: var(--cb-ink); }
-  @media (max-width: 640px) { .learned li { grid-template-columns: minmax(0, 1fr); } }
-  .nav-r { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 20px; }
-  @media (max-width: 640px) { .nav-r { width: 100%; justify-content: space-between; } .nav nav { font-size: 14px; gap: 6px 14px; } }
-  /* the colour setting: the status pages' own switch, the same storage key, attribute and values */
-  .cb-seg { display: inline-flex; padding: 2px; border-radius: var(--cb-radius-pill); background: var(--cb-surface-2); box-shadow: var(--cb-shadow-seg); }
-  .cb-seg-item { min-height: 26px; padding: 2px 10px; border: 0; border-radius: var(--cb-radius-pill); background: transparent; color: var(--cb-ink-2); font: 600 12px/1.4 var(--cb-font-app); cursor: pointer; }
-  .cb-seg-item[aria-pressed="true"] { background: var(--cb-ink); color: var(--cb-bg); }
-  .cb-seg-item:focus-visible { outline: var(--cb-focus-ring); outline-offset: var(--cb-focus-offset); }
-  .ctl { display: flex; align-items: center; gap: 10px; }
-  a.cb-seg-item { display: inline-flex; align-items: center; }
-  a.cb-seg-item:hover { text-decoration: none; color: var(--cb-ink); }
-  a.cb-seg-item[aria-current="true"] { background: var(--cb-ink); color: var(--cb-bg); }
-
-  .cb-eye { position: relative; display: inline-block; flex: none; width: 28px; height: 28px; border-radius: 50%; vertical-align: middle; }
-  .cb-eye-off, .cb-eye-off-in, .cb-eye-q { position: absolute; inset: 0; border-radius: 50%; }
-  .cb-eye-off { background: var(--cb-eye-off); -webkit-mask: conic-gradient(from -45deg, currentColor 0 87deg, transparent 0 90deg, currentColor 0 177deg, transparent 0 180deg, currentColor 0 267deg, transparent 0 270deg, currentColor 0 357deg, transparent 0); mask: conic-gradient(from -45deg, currentColor 0 87deg, transparent 0 90deg, currentColor 0 177deg, transparent 0 180deg, currentColor 0 267deg, transparent 0 270deg, currentColor 0 357deg, transparent 0); }
-  .cb-eye-off-in { inset: 1px; background: var(--cb-eye-core); -webkit-mask: conic-gradient(from -45deg, transparent 0 1.5deg, currentColor 0 85.5deg, transparent 0 91.5deg, currentColor 0 175.5deg, transparent 0 181.5deg, currentColor 0 265.5deg, transparent 0 271.5deg, currentColor 0 355.5deg, transparent 0); mask: conic-gradient(from -45deg, transparent 0 1.5deg, currentColor 0 85.5deg, transparent 0 91.5deg, currentColor 0 175.5deg, transparent 0 181.5deg, currentColor 0 265.5deg, transparent 0 271.5deg, currentColor 0 355.5deg, transparent 0); }
-  .cb-eye-q--1 { background: var(--cb-blue); -webkit-mask: conic-gradient(from -45deg, currentColor 0 87deg, transparent 0); mask: conic-gradient(from -45deg, currentColor 0 87deg, transparent 0); animation: cb-eye-lead 2.4s ease-in-out infinite; }
-  .cb-eye-q--2 { background: var(--cb-orange); opacity: .45; -webkit-mask: conic-gradient(from -45deg, transparent 0 90deg, currentColor 0 177deg, transparent 0); mask: conic-gradient(from -45deg, transparent 0 90deg, currentColor 0 177deg, transparent 0); }
-  .cb-eye-core { position: absolute; inset: 9%; display: flex; align-items: center; justify-content: center; overflow: hidden; border-radius: 50%; background: var(--cb-eye-core); }
-  .cb-eye-pupil { position: relative; overflow: hidden; border-radius: 50%; width: 46%; height: 46%; background: var(--cb-blue); box-shadow: inset 1.5px 1.5px 0 -.5px var(--cb-eye-rim); animation: cb-eye-blink 5s infinite; }
-  .cb-eye-inner { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle, var(--cb-eye-light) 0 14%, transparent 64%); opacity: .35; }
-  @keyframes cb-eye-blink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.08); } }
-  @keyframes cb-eye-lead { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.4); } }
-  @media (prefers-reduced-motion: reduce) { .cb-eye-pupil, .cb-eye-q--1 { animation: none; } }
-
-  .hero { padding: 72px 0 48px; display: grid; grid-template-columns: 1.15fr .85fr; gap: 40px; align-items: center; }
-  @media (max-width: 820px) { .hero { grid-template-columns: 1fr; padding-top: 44px; } }
-  .kicker { color: var(--cb-orange); font-weight: 700; letter-spacing: .09em; text-transform: uppercase; font-size: 12px; }
-  h1 { font-size: clamp(38px, 6vw, 64px); line-height: 1.02; margin: 12px 0 18px; letter-spacing: -.02em; font-weight: 800; }
-  h1 em { font-style: normal; color: var(--cb-orange); }
-  .lede { font-size: 20px; color: var(--cb-ink-2); max-width: 38ch; margin: 0 0 26px; }
-  .cta { display: inline-flex; align-items: center; gap: 10px; background: var(--cb-orange); color: var(--cb-on-accent);
-    padding: 14px 22px; border-radius: var(--cb-radius-pill); font-weight: 700; font-size: 17px; }
-  .cta:hover { background: var(--cb-orange-hi); text-decoration: none; }
-  .cta-row { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
-  .ghost { color: var(--cb-ink-2); font-size: 15px; }
-
-  .part { background: var(--cb-surface); border-radius: var(--cb-radius-card); box-shadow: var(--cb-shadow-card); padding: 18px; font-size: 15px; }
-  .part .path { font-family: var(--cb-font-mono); font-size: 13px; color: var(--cb-ink-3); margin-bottom: 10px; }
-  .doc { border: 1px solid var(--cb-line-2); border-radius: var(--cb-radius-md); padding: 12px 14px; background: var(--cb-bg); margin-top: 10px; }
-  .doc b { font-family: var(--cb-font-mono); font-size: 14px; }
-  .doc p { margin: 4px 0 0; color: var(--cb-ink-2); font-size: 14px; }
-  .doc.c { border-left: 3px solid var(--cb-orange); }
-  .doc.v { border-left: 3px solid var(--cb-green); }
-  .doc.r { border-left: 3px solid var(--cb-blue); }
-  .part .code { margin-top: 12px; padding: 10px 14px; border: 1px dashed var(--cb-line-2); border-radius: var(--cb-radius-md); color: var(--cb-ink-3); font-size: 13px; font-family: var(--cb-font-mono); }
-
-  section { padding: 52px 0; border-top: 1px solid var(--cb-line); }
-  h2 { font-size: clamp(26px, 3.6vw, 36px); letter-spacing: -.01em; margin: 0 0 8px; font-weight: 800; }
-  .sub { color: var(--cb-ink-2); margin: 0 0 24px; max-width: 62ch; }
-  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-  @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
-  .tile { background: var(--cb-surface); border-radius: var(--cb-radius-card); box-shadow: var(--cb-shadow-card); padding: 18px 20px; }
-  .tile h3 { margin: 0 0 6px; font-size: 18px; }
-  .tile p { margin: 0; color: var(--cb-ink-2); font-size: 15px; }
-  .tile.orange { border-top: 3px solid var(--cb-orange); }
-  .tile.blue { border-top: 3px solid var(--cb-blue); }
-  .tile.pink { border-top: 3px solid var(--cb-pink); }
-
-  .flow { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; max-width: 70ch; }
-  .flow li { display: grid; grid-template-columns: 28px 1fr; gap: 12px; align-items: start; color: var(--cb-ink-2); font-size: 16px; }
-  .flow li i { font-style: normal; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;
-    background: var(--cb-pink-soft); color: var(--cb-pink); font-weight: 700; font-size: 13px; }
-  .flow li b { color: var(--cb-ink); }
-  .flow.start li i { background: var(--cb-orange-soft); color: var(--cb-orange); }
-
-  .not { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px 28px; }
-  @media (max-width: 640px) { .not { grid-template-columns: 1fr; } }
-  .not > div { display: grid; grid-template-columns: 22px 1fr; gap: 10px; color: var(--cb-ink-2); font-size: 15px; }
-  .not > div > i { font-style: normal; color: var(--cb-pink); font-weight: 700; }
-  .not b { color: var(--cb-ink); }
-
-  code { font-family: var(--cb-font-mono); font-size: .9em; background: var(--cb-surface-2); padding: 1px 6px; border-radius: 6px; color: var(--cb-ink); }
-  .stands { padding: 28px 0 40px; border-top: 1px solid var(--cb-line); color: var(--cb-ink-2); font-size: 15px; }
-
-  footer { padding: 40px 0 60px; border-top: 1px solid var(--cb-line); color: var(--cb-ink-3); font-size: 14px; }
-  footer .row { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
-  footer a { color: var(--cb-ink-2); }
-</style>
+<title>La méthode · why so serious?</title>
+<meta name="description" content="Faire du logiciel avec n'importe quel agent IA : vous lisez les promesses, l'agent écrit le code.">
+<meta name="theme-color" content="#030303">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23030303'/%3E%3Cg transform='rotate(4 16 16)'%3E%3Crect x='8' y='4' width='16' height='24' fill='%23D69A9A'/%3E%3Ctext x='16' y='24' text-anchor='middle' font-family='Arial Black,Arial,sans-serif' font-weight='900' font-size='21' fill='%230A0A0A'%3E%3F%3C/text%3E%3C/g%3E%3C/svg%3E">
+<link rel="stylesheet" href="/house.css">
 </head>
 <body>
-<header>
-  <div class="wrap nav">
-    <a class="brand" href="/fr/"><span class="cb-eye" role="img" aria-label="L'œil de Lorisse"><span class="cb-eye-off"></span><span class="cb-eye-off-in"></span><span class="cb-eye-q cb-eye-q--1"></span><span class="cb-eye-q cb-eye-q--2"></span><span class="cb-eye-core"><span class="cb-eye-pupil"><span class="cb-eye-inner"></span></span></span></span> whysoserious.wtf <small>/method</small></a>
-    <div class="nav-r">
-    <nav aria-label="Les pages">
-      <a href="/fr/">Lorisse</a>
+<header class="top">
+  <div class="wrap bar">
+    <a class="home-link" href="/fr/" aria-label="why so serious?"><span class="wss wss-small" aria-hidden="true"><span class="k k1 fa pc">W</span><span class="k k2 fb pc">h</span><span class="k k3 fo pb">y</span><span class="sp"></span><span class="k k4 fw pm">s</span><span class="k k5 fr pc">o</span><span class="sp"></span><span class="k k6 fg pc">s</span><span class="k k7 fb pg">e</span><span class="k k8 fa ps">r</span><span class="k k9 fn pc">i</span><span class="k k10 fr pc">o</span><span class="k k11 fo pg2">u</span><span class="k k12 fe pl">s</span><span class="k k13 fw pr">?</span></span></a>
+    <nav class="tabs" aria-label="Les pages">
       <a href="/fr/method/" aria-current="page">La méthode</a>
+      <a href="/fr/lorisse/">Lorisse</a>
       <a href="/fr/extension/">L'extension</a>
-      <a href="/method/status/project_page.html">Avancement</a>
-      <a class="eye-item" href="/fr/lorisse/" title="L'œil de Lorisse, ses humeurs et ses couleurs"><span class="cb-eye" aria-hidden="true"><span class="cb-eye-off"></span><span class="cb-eye-off-in"></span><span class="cb-eye-q cb-eye-q--1"></span><span class="cb-eye-q cb-eye-q--2"></span><span class="cb-eye-core"><span class="cb-eye-pupil"><span class="cb-eye-inner"></span></span></span></span>L'œil</a>
     </nav>
-    <div class="ctl">
-    <div class="cb-seg" id="lang" role="group" aria-label="Langue"><a class="cb-seg-item" href="/fr/method/" hreflang="fr" lang="fr" data-lang="fr" aria-current="true">FR</a><a class="cb-seg-item" href="/method/" hreflang="en" lang="en" data-lang="en">EN</a></div>
-    <div class="cb-seg" id="theme" role="group" aria-label="Thème"><button class="cb-seg-item" type="button" data-value="auto">Auto</button><button class="cb-seg-item" type="button" data-value="light">Clair</button><button class="cb-seg-item" type="button" data-value="dark">Sombre</button></div>
-    </div>
-    </div>
   </div>
 </header>
 
 <main class="wrap">
-  <div class="hero">
-    <div>
-      <div class="kicker">Lorisse · pour Claude Code</div>
-      <h1>Lisez trois pages, <em>pas le code</em>.</h1>
-      <p class="lede">Une façon de travailler avec des agents Claude Code. Chaque partie de votre projet a trois pages courtes. Vous les lisez et vous faites les vérifications. Les agents écrivent le code, et l'outil les garde dans les limites que vous avez tracées.</p>
-      <div class="cta-row">
-        <a class="cta" href="#start">Pour commencer <span aria-hidden="true">↓</span></a>
-        <a class="ghost" href="/method/status/project_page.html">Où en est la méthode aujourd'hui</a>
-      </div>
-    </div>
+  <p class="lang"><a href="/method/" hreflang="en" lang="en">EN</a><span aria-hidden="true">·</span><a href="/fr/method/" hreflang="fr" lang="fr" aria-current="page">FR</a></p>
 
-    <div class="part" role="img" aria-label="Le dessin d'une partie&nbsp;: un dossier avec ses trois pages au-dessus et le code en dessous">
-      <div class="path">convert/ · une partie d'un projet imaginaire</div>
-      <div class="doc r"><b>README.md</b><p>Il dit comment la partie fonctionne, en mots simples.</p></div>
-      <div class="doc c"><b>CONTRACT.md</b><p>Il dit ce que la partie promet, une promesse par ligne, chacune avec un identifiant.</p></div>
-      <div class="doc v"><b>VALIDATION.md</b><p>Il dit comment une personne vérifie chaque promesse, en une douzaine d'étapes au plus, avec le journal de chaque parcours.</p></div>
-      <div class="code">Le code et ses tests sont le côté des agents, et la gate les contrôle.</div>
-    </div>
+  <div class="page-head">
+    <div class="cut" role="img" aria-label="méthode"><span class="c1">m</span><span class="c2">é</span><span class="c3">t</span><span class="c4">h</span><span class="c5">o</span><span class="c6">d</span><span class="c7">e</span></div>
+    <h1>Vous lisez les promesses. L'agent écrit le code.</h1>
+    <p class="lede">Une façon de faire du logiciel avec n'importe quel agent IA&nbsp;: <b>une personne mène, un agent construit</b>, et cette personne n'a jamais besoin de lire le code.</p>
   </div>
 
-  <section id="why">
-    <h2>Votre soirée, et ce qu'il en reste</h2>
-    <p class="sub">Après le dîner, vous demandez une fonctionnalité à un agent. Au coucher, il a écrit plus de code que vous n'en lirez cette semaine. Vous voulez pourtant savoir ce qu'il fait, et qu'il ne fait que cela. Alors vous lisez trois pages courtes, et le reste contrôle le code.</p>
-    <div class="grid">
-      <div class="tile orange">
-        <h3>Trois pages par partie</h3>
-        <p>Elles disent comment la partie fonctionne, ce qu'elle promet, et comment vous vérifiez chaque promesse à la main.</p>
+  <div class="open">
+    <p>Un agent écrit du code plus vite qu'on ne peut le lire. Alors on ne lit plus le code. On lit ce qui a été décidé, ce qui a été promis, et ce qui a été vérifié.</p>
+    <p>Ici, l'agent, c'est l'IA qui travaille avec vous. N'importe quel assistant peut jouer ce rôle.</p>
+  </div>
+
+  <section id="pages">
+    <h2>Trois pages par partie</h2>
+    <p class="body">On découpe un projet en parties. Chaque partie est un dossier, et dans chaque dossier, il y a trois pages.</p>
+    <div class="cards">
+      <div class="card"><span class="tag">README</span><h3>Comment c'est fait</h3><p>Ce qu'est la partie et comment elle marche, avec des mots simples.</p></div>
+      <div class="card"><span class="tag">CONTRACT</span><h3>Ce qu'elle promet</h3><p>Chaque promesse a son numéro. C'est la page que lit celui qui mène le projet.</p></div>
+      <div class="card"><span class="tag">VALIDATION</span><h3>Comment on vérifie chaque promesse</h3><p>Par la machine, et par vous, en quelques gestes, quand il faut qu'un humain le voie.</p></div>
+    </div>
+  </section>
+
+  <section id="table">
+    <h2>Un tableau de ce que l'agent a le droit de toucher</h2>
+    <p class="body">Un seul fichier, le tableau, liste toutes les parties&nbsp;: où elles en sont, ce qui vient ensuite, et ce que l'agent peut y toucher tout seul. Certaines lui sont ouvertes, pour d'autres il doit d'abord demander, et il y en a qui lui restent fermées, quoi qu'on lui dise.</p>
+    <p class="body">Et ce n'est pas une consigne qu'il peut oublier&nbsp;: un garde-fou relit le tableau avant chaque modification.</p>
+  </section>
+
+  <section id="pass">
+    <h2>Une passe, sur sa propre branche</h2>
+    <p class="body">Le travail avance par passes. Une passe, c'est un brief qui tient sur une page, un agent qui construit une partie sur sa propre branche, et un rapport qui suit toujours le même ordre. Si un travail ne tient pas sur une page, il est trop gros pour être vérifié&nbsp;: on en fait deux passes.</p>
+    <p class="body">Construire et relire, ce sont deux boucles. L'agent va vite dans la première. Vous prenez votre temps dans la seconde.</p>
+  </section>
+
+  <section id="gate">
+    <h2>Un contrôle, vert ou rouge</h2>
+    <p class="body">Une seule commande lance toutes les vérifications du dépôt. Elle se termine sur une ligne&nbsp;: vert, ou rouge avec ce qui a échoué. On ne fusionne jamais sur du rouge.</p>
+    <pre class="panel-code"><span class="c"># le contrôle</span>
+powershell -File method/gate/verify.ps1
+<span class="ok">ALL GREEN</span></pre>
+  </section>
+
+  <section id="guards">
+    <h2>Des garde-fous, pas des pop-ups</h2>
+    <p class="body">Ce que l'agent a le droit de lancer, on l'écrit une fois pour toutes, sous forme de listes&nbsp;: ce qui passe tout seul, ce qui demande, ce qui est refusé. Des hooks les font respecter. Un téléchargement, une suppression, un envoi, ça se décide au lancement, jamais au milieu de la nuit.</p>
+  </section>
+
+  <section id="you">
+    <div class="cards two">
+      <div class="card">
+        <span class="tag">Des promesses, pas du code</span>
+        <h3>Ce que lit celui qui mène le projet</h3>
+        <p>Le contrat d'une partie, ses quelques étapes à faire à la main, et le verdict du contrôle. Le code, les tests et l'essentiel des textes, c'est l'affaire des agents. Si une page est dure à suivre, c'est la page qui a tort.</p>
       </div>
-      <div class="tile blue">
-        <h3>Une gate</h3>
-        <p>La gate, c'est le contrôle qui lance tous les tests&nbsp;: un seul script, qui vérifie aussi les pages contre le code. Il dit vert ou rouge, et rien n'est mergé tant qu'il est rouge.</p>
-      </div>
-      <div class="tile pink">
-        <h3>Des règles que l'outil applique</h3>
-        <p>Des listes et des hooks, écrits une fois dans des fichiers. Claude Code les exécute à chaque appel&nbsp;: l'agent ne peut pas les sauter.</p>
+      <div class="card">
+        <span class="tag">Le travail d'abord</span>
+        <h3>À quoi elle sert</h3>
+        <p>D'abord au travail&nbsp;: de vrais projets, une personne ou une petite équipe qui doit pouvoir dire à tout moment ce que fait le logiciel, ce qui est vérifié, ce qui reste à faire. Des fichiers texte dans votre dépôt, l'agent de votre choix, et vos conventions restent les vôtres.</p>
       </div>
     </div>
   </section>
 
-  <section id="day">
-    <h2>Une journée avec elle</h2>
-    <ol class="flow">
-      <li><i>1</i><div><b>Vous tapez <code>/lorisse</code>.</b> L'agent relit sa mémoire et le projet, dit où en sont les choses en cinq lignes, et attend.</div></li>
-      <li><i>2</i><div><b>Vous dites ce que vous voulez, en une ligne.</b> La promesse s'écrit d'abord, dans les pages. Vous les lisez.</div></li>
-      <li><i>3</i><div><b>Un builder se met au travail</b> dans sa branche, sur une seule partie, et ne fait son commit qu'au vert.</div></li>
-      <li><i>4</i><div><b>Vous lisez, annotez et marquez</b> les pages qui ont changé, puis vous faites la validation à la main.</div></li>
-      <li><i>5</i><div><b>Vous mergez, ou non.</b> La branche principale n'avance que sur votre parole.</div></li>
-    </ol>
-  </section>
-
-  <section id="start">
-    <h2>Pour commencer</h2>
-    <ol class="flow start">
-      <li><i>1</i><div><b>Installez Claude Code</b> et connectez-vous.</div></li>
-      <li><i>2</i><div><b>Faites votre propre copie.</b> Sur GitHub, <b>Use this template</b> sur <code>lorisse-kit</code> crée votre dépôt privé. Clonez-le, puis lancez une fois son script d'installation&nbsp;: le lint passe d'abord, et à la moindre alerte rien n'est installé.</div></li>
-      <li><i>3</i><div><b>Tapez <code>/lorisse</code></b> dans le projet d'exemple du kit. Elle répond en cinq lignes et ne pose aucune question.</div></li>
-    </ol>
-  </section>
-
-  <section id="not">
-    <h2>Ce que ce n'est pas</h2>
-    <div class="not">
-      <div><i>×</i><div><b>Ce n'est pas un framework.</b> C'est fait de fichiers, de quelques scripts PowerShell, et des habitudes qu'ils font respecter.</div></div>
-      <div><i>×</i><div><b>Ce n'est pas une façon d'éviter la relecture.</b> Vous relisez les promesses et vous faites les étapes à la main, au lieu de lire les diffs.</div></div>
-      <div><i>×</i><div><b>Ce n'est pas un bac à sable.</b> Les règles réduisent les demandes d'autorisation et refusent les appels risqués, mais ce qui tourne sur votre machine reste à vous de le juger.</div></div>
-      <div><i>×</i><div><b>Ce n'est pas pour tous les systèmes.</b> Cela tourne sous Windows, avec Windows PowerShell 5.1, et nulle part ailleurs.</div></div>
-    </div>
-  </section>
-
-  <section id="learned">
-    <h2>Des règles nées d'un faux pas</h2>
-    <p class="sub">Chacune de ces règles a été écrite après un accroc pendant la construction de la méthode. Quand le jour est connu, il est donné.</p>
-    <ul class="learned">
-      <li><time datetime="2026-10-20">2026-10-20</time><div><b>La mémoire vit dans un dépôt.</b> Un rechargement de fenêtre a mis fin à une session et emporté le fil de l'agent. Depuis ce jour, la mémoire de l'agent est un dépôt git à vous, et les copies que l'outil lit en sont tirées par un script&nbsp;: un rechargement ne fait plus rien perdre.</div></li>
-      <li><time datetime="2026-10-21">2026-10-21</time><div><b>Une commande par appel du shell.</b> Une seule session a déclenché 35 demandes d'autorisation, et presque toutes venaient d'une commande enchaînée, d'un pipe, d'une boucle ou d'un appel d'interpréteur en une ligne. Les listes étaient bonnes, mais l'habitude ne l'était pas&nbsp;: un agent lance une commande par appel et écrit les fichiers avec les outils d'édition.</div></li>
-      <li><span class="nd">—</span><div><b>Un interpréteur n'est jamais autorisé par une règle.</b> Un interpréteur peut tout exécuter, donc un appel à Python, à Node ou à une boucle du shell demande toujours d'abord. Une vérification est un fichier de script, avec sa propre règle.</div></li>
-      <li><span class="nd">—</span><div><b>Les agents travaillent dans leurs propres branches.</b> Chaque builder travaille dans son propre worktree, sur sa propre branche, et n'y fait son commit que lorsque ses vérifications sont au vert. La branche principale avance quand vous mergez, et jamais un agent n'y fait de push.</div></li>
-    </ul>
-  </section>
-
-  <div class="stands">Avancement&nbsp;: <a href="/method/status/project_page.html">la page de projet de la méthode</a>, générée par ses propres scripts.</div>
-
-  <section class="leads" aria-label="Où aller ensuite">
-    <div class="leads-row">
-      <a class="lead ext" href="/fr/extension/"><b>L'extension</b><span>Là où vous lisez et marquez les pages, avec une démo à essayer tout de suite dans votre navigateur.</span><i>Voir l'extension →</i></a>
-      <a class="lead home" href="/fr/"><b>Retour à Lorisse</b><span>Ce qu'est Lorisse, à qui elle s'adresse, et où elle s'arrête.</span><i>Retour au début →</i></a>
-    </div>
+  <section id="coming">
+    <h2>Elle est publique</h2>
+    <p class="body">Le dépôt de la méthode est public, sous licence MIT&nbsp;: <a href="https://github.com/whysoserious-wtf/method" target="_blank" rel="noopener">github.com/whysoserious-wtf/method</a>. Une page à lire en premier, un dossier à copier.</p>
+    <p class="body">On l'a construite au fur et à mesure, pendant que la maison faisait tout le reste. Et l'agent de celui qui a créé la méthode, c'est <a href="/fr/lorisse/">Lorisse</a>.</p>
   </section>
 </main>
 
-<footer>
+<footer class="foot">
   <div class="wrap row">
-    <span><a href="/fr/">whysoserious.wtf</a> · Lorisse, la méthode · écrit par l'agent</span>
-    <span>Claude Code · Windows · MIT quand ce sera public · fait avec l'IA, à lire comme tel</span>
+    <span class="name">why so serious?</span>
+    <span>Le code&nbsp;: <a href="https://github.com/whysoserious-wtf" target="_blank" rel="noopener">github.com/whysoserious-wtf</a></span>
+    <span>Fait avec l'IA, à lire en connaissance de cause.</span>
   </div>
 </footer>
-<script>
-/* the colour setting: Auto follows the system; Light and Dark are kept in this browser under the status pages' own key */
-(function () {
-  var g = document.getElementById("theme"); if (!g) return;
-  function set(v, save) {
-    if (v === "light" || v === "dark") document.documentElement.setAttribute("data-theme", v);
-    else { document.documentElement.removeAttribute("data-theme"); v = "auto"; }
-    var bs = g.querySelectorAll("[data-value]");
-    for (var i = 0; i < bs.length; i++) bs[i].setAttribute("aria-pressed", String(bs[i].getAttribute("data-value") === v));
-    if (save) { try { localStorage.setItem("pv-theme", v); } catch (e) { /* storage may be off */ } }
-  }
-  g.addEventListener("click", function (e) { var b = e.target.closest("[data-value]"); if (b) set(b.getAttribute("data-value"), true); });
-  window.addEventListener("storage", function (e) { if (e.key === "pv-theme") set(e.newValue || "auto", false); });
-  var v = null; try { v = new URLSearchParams(location.search).get("theme"); } catch (e) {}
-  if (!v) { try { v = localStorage.getItem("pv-theme"); } catch (e) { /* storage may be off */ } }
-  set(v || "auto", false);
-})();
-</script>
 </body>
 </html>

@@ -5,102 +5,39 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lorisse · the VS Code extension · keep track of a project you do not read the code of</title>
 <meta name="description" content="A VS Code extension for a project you work on with Lorisse: the project page in a tab, the road and the parts, what the machine spent, every page with its state, and your marks and notes written into the page on your click.">
-<meta property="og:type" content="website">
-<meta property="og:url" content="https://whysoserious.wtf/extension/">
-<meta property="og:title" content="Lorisse · the VS Code extension">
-<meta property="og:description" content="Keep track of a project you do not read the code of.">
-<meta property="og:site_name" content="whysoserious.wtf">
-<meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="Lorisse · the VS Code extension">
-<meta name="twitter:description" content="Keep track of a project you do not read the code of.">
-<link rel="alternate" hreflang="en" href="https://whysoserious.wtf/extension/">
-<link rel="alternate" hreflang="fr" href="https://whysoserious.wtf/fr/extension/">
-<link rel="alternate" hreflang="x-default" href="https://whysoserious.wtf/extension/">
-<script>/* the language, before the first paint: a stored choice "pv-lang" wins; else a French browser on an English page goes to the French twin; storage refused, the page stays */
-(function () { var me = "en", twin = "/fr/extension/";
-  try { var s = localStorage.getItem("pv-lang");
-    if (s === "fr" || s === "en") { if (s !== me) location.replace(twin + location.search + location.hash); }
-    else if (me === "en" && /^fr/i.test(navigator.language || "")) location.replace(twin + location.search + location.hash);
-  } catch (e) {}
-  document.addEventListener("click", function (e) { var a = e.target.closest && e.target.closest("a[data-lang]"); if (a) { try { localStorage.setItem("pv-lang", a.getAttribute("data-lang")); } catch (x) {} } });
-})();</script>
-<meta name="theme-color" content="#07111a" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#ebe7e0" media="(prefers-color-scheme: light)">
-<script>/* the colour setting, before the first paint: the status pages' key "pv-theme", "light" or "dark" on data-theme; Auto or nothing stored follows the system */
-(function () { var v = null; try { v = new URLSearchParams(location.search).get("theme"); } catch (e) {} if (!v) { try { v = localStorage.getItem("pv-theme"); } catch (e) {} }
-  if (v === "light" || v === "dark") document.documentElement.setAttribute("data-theme", v); })();</script>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='25' fill='%2303080d'/%3E%3Cg fill='none' stroke-width='5'%3E%3Ccircle cx='32' cy='32' r='28.5' stroke='%234cc9f0' stroke-dasharray='40 139' transform='rotate(-135 32 32)'/%3E%3Ccircle cx='32' cy='32' r='28.5' stroke='%23ffb703' stroke-dasharray='40 139' transform='rotate(-45 32 32)'/%3E%3Ccircle cx='32' cy='32' r='28.5' stroke='%239fb2c2' stroke-opacity='.45' stroke-dasharray='40 139' transform='rotate(45 32 32)'/%3E%3Ccircle cx='32' cy='32' r='28.5' stroke='%239fb2c2' stroke-opacity='.45' stroke-dasharray='40 139' transform='rotate(135 32 32)'/%3E%3C/g%3E%3Ccircle cx='32' cy='32' r='10' fill='%234cc9f0'/%3E%3Ccircle cx='29' cy='29' r='3.5' fill='%23fff' fill-opacity='.45'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#030303">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23030303'/%3E%3Cg transform='rotate(4 16 16)'%3E%3Crect x='8' y='4' width='16' height='24' fill='%23D69A9A'/%3E%3Ctext x='16' y='24' text-anchor='middle' font-family='Arial Black,Arial,sans-serif' font-weight='900' font-size='21' fill='%230A0A0A'%3E%3F%3C/text%3E%3C/g%3E%3C/svg%3E">
+<link rel="stylesheet" href="/house.css">
 <style>
-  /* Lorisse's look: the tokens of Lorisse's shared stylesheet, the same as the status pages and the extension wear.
-     Dark on :root, light below; no colour is written outside these three blocks. */
+  /* The house's look (dev/house.css) laid on the extension's page: its old token names kept, their values the house's papers.
+     Dark only; no second hue: the states' colours are the faded papers (sage, salmon, old rose). */
   :root {
     color-scheme: dark;
-    --cb-bg: #07111a; --cb-surface: #0d1a26; --cb-surface-2: #13222f;
-    --cb-line: #1a2b3b; --cb-line-2: #2f4558;
-    --cb-ink: #e6f1fa; --cb-ink-2: #9fb4c6; --cb-ink-3: #6a8296; --cb-on-accent: #07111a;
-    --cb-blue: #4cc9f0; --cb-orange: #ffb703; --cb-orange-hi: #ffcb47; --cb-pink: #ff5c8a; --cb-green: #3ddc97;
-    --cb-blue-soft: rgba(76, 201, 240, .14); --cb-orange-soft: rgba(255, 183, 3, .14);
-    --cb-pink-soft: rgba(255, 92, 138, .14); --cb-green-soft: rgba(61, 220, 151, .14);
-    --cb-blue-edge: rgba(76, 201, 240, .45); --cb-orange-edge: rgba(255, 183, 3, .5);
-    --cb-eye-core: #03080d; --cb-eye-light: rgba(255, 255, 255, .75); --cb-eye-rim: rgba(255, 255, 255, .45); --cb-eye-off: var(--cb-line-2);
-    --cb-font-app: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    --cb-font-mono: "B612 Mono", ui-monospace, Consolas, "Courier New", monospace;
-    --cb-radius-sm: 8px; --cb-radius-md: 12px; --cb-radius-card: 14px; --cb-radius-pill: 999px;
+    --cb-bg: #030303; --cb-surface: #161618; --cb-surface-2: #1E1E21;
+    --cb-line: #2A2A2E; --cb-line-2: #3A3A3F;
+    --cb-ink: #ECE7DA; --cb-ink-2: #A9A39A; --cb-ink-3: #8A857D; --cb-on-accent: #121212;
+    --cb-blue: #A9B9B3; --cb-orange: #D9A08F; --cb-orange-hi: #F4EBD8; --cb-pink: #D69A9A; --cb-green: #9FB0B0;
+    --cb-blue-soft: rgba(169, 185, 179, .14); --cb-orange-soft: rgba(217, 160, 143, .14);
+    --cb-pink-soft: rgba(214, 154, 154, .14); --cb-green-soft: rgba(159, 176, 176, .14);
+    --cb-blue-edge: rgba(169, 185, 179, .45); --cb-orange-edge: rgba(217, 160, 143, .5);
+    --cb-eye-core: #030303; --cb-eye-light: rgba(255, 255, 255, .75); --cb-eye-rim: rgba(255, 255, 255, .45); --cb-eye-off: var(--cb-line-2);
+    --cb-font-app: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --cb-font-mono: "JetBrains Mono", ui-monospace, Consolas, "Courier New", monospace;
+    --cb-radius-sm: 4px; --cb-radius-md: 4px; --cb-radius-card: 4px; --cb-radius-pill: 4px;
     --cb-border-chip: 1.5px;
     --cb-shadow-card: 0 0 0 1px var(--cb-line);
     --cb-shadow-pop: 0 0 0 1px var(--cb-line-2), 0 24px 48px -16px rgba(0, 0, 0, .9);
     --cb-focus-ring: 2px solid var(--cb-blue); --cb-focus-offset: 2px;
     --cb-shadow-seg: 0 0 0 1px var(--cb-line), 0 2px 6px -2px rgba(0, 0, 0, .5);
   }
-  @media (prefers-color-scheme: light) {
-    :root:not([data-theme="dark"]) {
-      color-scheme: light;
-      --cb-bg: #ebe7e0; --cb-surface: #e3dfd7; --cb-surface-2: #d9d4cb;
-      --cb-line: #d0cabf; --cb-line-2: #9a9488;
-      --cb-ink: #1c2733; --cb-ink-2: #46525e; --cb-ink-3: #525c67; --cb-on-accent: #ffffff;
-      --cb-blue: #006488; --cb-orange: #824e00; --cb-orange-hi: #9a5c00; --cb-pink: #b5124f; --cb-green: #00704a;
-      --cb-blue-soft: rgba(0, 100, 136, .10); --cb-orange-soft: rgba(130, 78, 0, .10);
-      --cb-pink-soft: rgba(181, 18, 79, .09); --cb-green-soft: rgba(0, 112, 74, .10);
-      --cb-blue-edge: rgba(0, 100, 136, .5); --cb-orange-edge: rgba(130, 78, 0, .5);
-      --cb-shadow-seg: 0 0 0 1px var(--cb-line), 0 2px 6px -2px rgba(28, 39, 51, .18);
-      --cb-shadow-pop: 0 0 0 1px var(--cb-line-2), 0 24px 48px -16px rgba(28, 39, 51, .28);
-    }
-  }
-  :root[data-theme="light"] {
-    color-scheme: light;
-    --cb-bg: #ebe7e0; --cb-surface: #e3dfd7; --cb-surface-2: #d9d4cb;
-    --cb-line: #d0cabf; --cb-line-2: #9a9488;
-    --cb-ink: #1c2733; --cb-ink-2: #46525e; --cb-ink-3: #525c67; --cb-on-accent: #ffffff;
-    --cb-blue: #006488; --cb-orange: #824e00; --cb-orange-hi: #9a5c00; --cb-pink: #b5124f; --cb-green: #00704a;
-    --cb-blue-soft: rgba(0, 100, 136, .10); --cb-orange-soft: rgba(130, 78, 0, .10);
-    --cb-pink-soft: rgba(181, 18, 79, .09); --cb-green-soft: rgba(0, 112, 74, .10);
-    --cb-blue-edge: rgba(0, 100, 136, .5); --cb-orange-edge: rgba(130, 78, 0, .5);
-    --cb-shadow-seg: 0 0 0 1px var(--cb-line), 0 2px 6px -2px rgba(28, 39, 51, .18);
-    --cb-shadow-pop: 0 0 0 1px var(--cb-line-2), 0 24px 48px -16px rgba(28, 39, 51, .28);
-  }
-  * { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
-  body { margin: 0; background: var(--cb-bg); color: var(--cb-ink); font-family: var(--cb-font-app);
-    font-size: 17px; line-height: 1.55; -webkit-font-smoothing: antialiased; overflow-wrap: anywhere; }
-  a { color: var(--cb-blue); text-decoration: none; }
-  a:hover { text-decoration: underline; text-underline-offset: 2px; }
-  a:focus-visible { outline: var(--cb-focus-ring); outline-offset: 2px; }
-  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 16px; }
+  body { line-height: 1.55; overflow-wrap: anywhere; }
+  a { text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  /* the house's names this page also uses, put back to this page's meaning */
+  .hero { text-align: left; overflow: visible; position: static; }
+  .mg .card { display: block; transform: none; gap: 0; color: var(--cb-ink); }
 
-  /* the header: the brand, then the four pages; the current one marked as the status pages mark their tab */
-  header { position: sticky; top: 0; z-index: 5; backdrop-filter: blur(10px);
-    background: color-mix(in srgb, var(--cb-bg) 86%, transparent); border-bottom: 1px solid var(--cb-line); }
-  .nav { display: flex; align-items: center; justify-content: space-between; min-height: 60px; gap: 10px 16px; flex-wrap: wrap; padding: 8px 16px; }
-  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: .2px; color: var(--cb-ink); }
-  .brand:hover { text-decoration: none; }
-  .brand small { color: var(--cb-ink-3); font-weight: 400; font-size: inherit; }
-  .nav nav { display: flex; gap: 8px 18px; font-size: 15px; flex-wrap: wrap; }
-  .nav nav a { color: var(--cb-ink-2); white-space: nowrap; padding: 2px 0; border-bottom: 2px solid transparent; }
-  .nav nav a:hover { color: var(--cb-ink); text-decoration: none; }
-  .nav nav a[aria-current="page"] { color: var(--cb-ink); font-weight: 600; border-bottom-color: var(--cb-blue); }
-  .nav nav { align-items: center; }
-  .nav nav a.eye-item { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
-  .nav nav a.eye-item .cb-eye { width: 16px; height: 16px; }
   /* the way on: two large buttons at the end of the page, stacked on a phone */
   section.leads { border-top: 1px solid var(--cb-line); }
   .leads-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
@@ -113,17 +50,6 @@
   a.lead b { font-size: 24px; font-weight: 800; letter-spacing: -.01em; }
   a.lead span { color: var(--cb-ink-2); font-size: 15.5px; }
   a.lead i { margin-top: auto; font-style: normal; color: var(--cb-blue); font-weight: 600; font-size: 15px; }
-  .nav-r { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 20px; }
-  @media (max-width: 640px) { .nav-r { width: 100%; justify-content: space-between; } .nav nav { font-size: 14px; gap: 6px 14px; } }
-  /* the colour setting: the status pages' own switch, the same storage key, attribute and values */
-  .cb-seg { display: inline-flex; padding: 2px; border-radius: var(--cb-radius-pill); background: var(--cb-surface-2); box-shadow: var(--cb-shadow-seg); }
-  .cb-seg-item { min-height: 26px; padding: 2px 10px; border: 0; border-radius: var(--cb-radius-pill); background: transparent; color: var(--cb-ink-2); font: 600 12px/1.4 var(--cb-font-app); cursor: pointer; }
-  .cb-seg-item[aria-pressed="true"] { background: var(--cb-ink); color: var(--cb-bg); }
-  .cb-seg-item:focus-visible { outline: var(--cb-focus-ring); outline-offset: var(--cb-focus-offset); }
-  .ctl { display: flex; align-items: center; gap: 10px; }
-  a.cb-seg-item { display: inline-flex; align-items: center; }
-  a.cb-seg-item:hover { text-decoration: none; color: var(--cb-ink); }
-  a.cb-seg-item[aria-current="true"] { background: var(--cb-ink); color: var(--cb-bg); }
 
   .cb-eye { position: relative; display: inline-block; flex: none; width: 28px; height: 28px; border-radius: 50%; vertical-align: middle; }
   .cb-eye-off, .cb-eye-off-in, .cb-eye-q { position: absolute; inset: 0; border-radius: 50%; }
@@ -363,36 +289,31 @@
   .nbox button.add { background: var(--cb-blue); border-color: var(--cb-blue); color: var(--cb-on-accent); }
   .rd-end { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--cb-line); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 13px; color: var(--cb-ink-3); }
 
-  .stands { padding: 28px 0 40px; border-top: 1px solid var(--cb-line); color: var(--cb-ink-2); font-size: 15px; }
-  footer { padding: 40px 0 60px; border-top: 1px solid var(--cb-line); color: var(--cb-ink-3); font-size: 14px; }
-  footer .row2 { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
-  footer a { color: var(--cb-ink-2); }
+  /* the house's headings: Special Elite, one weight, no tight tracking */
+  h1, h2, h3, a.lead b { font-family: var(--f-head); font-weight: 400; letter-spacing: 0; }
+  .rest { display: inline-block; margin: 0 0 14px; padding: 4px 10px; background: var(--sand); color: var(--on-paper); font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; transform: rotate(-1.5deg); }
 </style>
 </head>
 <body>
-<header>
-  <div class="wrap nav">
-    <a class="brand" href="/"><span class="cb-eye" role="img" aria-label="Lorisse's eye"><span class="cb-eye-off"></span><span class="cb-eye-off-in"></span><span class="cb-eye-q cb-eye-q--1"></span><span class="cb-eye-q cb-eye-q--2"></span><span class="cb-eye-core"><span class="cb-eye-pupil"><span class="cb-eye-inner"></span></span></span></span> whysoserious.wtf <small>/extension</small></a>
-    <div class="nav-r">
-    <nav aria-label="The pages">
-      <a href="/">Lorisse</a>
+<header class="top">
+  <div class="wrap bar">
+    <a class="home-link" href="/" aria-label="why so serious?"><span class="wss wss-small" aria-hidden="true"><span class="k k1 fa pc">W</span><span class="k k2 fb pc">h</span><span class="k k3 fo pb">y</span><span class="sp"></span><span class="k k4 fw pm">s</span><span class="k k5 fr pc">o</span><span class="sp"></span><span class="k k6 fg pc">s</span><span class="k k7 fb pg">e</span><span class="k k8 fa ps">r</span><span class="k k9 fn pc">i</span><span class="k k10 fr pc">o</span><span class="k k11 fo pg2">u</span><span class="k k12 fe pl">s</span><span class="k k13 fw pr">?</span></span></a>
+    <nav class="tabs" aria-label="The pages">
       <a href="/method/">The method</a>
+      <a href="/lorisse/">Lorisse</a>
       <a href="/extension/" aria-current="page">The extension</a>
-      <a href="/method/status/project_page.html">Where it stands</a>
-      <a class="eye-item" href="/lorisse/" title="Lorisse's eye, her moods and her colours"><span class="cb-eye" aria-hidden="true"><span class="cb-eye-off"></span><span class="cb-eye-off-in"></span><span class="cb-eye-q cb-eye-q--1"></span><span class="cb-eye-q cb-eye-q--2"></span><span class="cb-eye-core"><span class="cb-eye-pupil"><span class="cb-eye-inner"></span></span></span></span>The eye</a>
     </nav>
-    <div class="ctl">
-    <div class="cb-seg" id="lang" role="group" aria-label="Language"><a class="cb-seg-item" href="/fr/extension/" hreflang="fr" lang="fr" data-lang="fr">FR</a><a class="cb-seg-item" href="/extension/" hreflang="en" lang="en" data-lang="en" aria-current="true">EN</a></div>
-    <div class="cb-seg" id="theme" role="group" aria-label="Theme"><button class="cb-seg-item" type="button" data-value="auto">Auto</button><button class="cb-seg-item" type="button" data-value="light">Light</button><button class="cb-seg-item" type="button" data-value="dark">Dark</button></div>
-    </div>
-    </div>
   </div>
 </header>
 
 <main>
  <div class="wrap">
+  <p class="lang"><a href="/extension/" hreflang="en" lang="en" aria-current="page">EN</a><span aria-hidden="true">·</span><a href="/fr/extension/" hreflang="fr" lang="fr">FR</a></p>
+
   <div class="hero">
+    <span class="rest">Resting</span>
     <div class="kicker">Lorisse · for VS Code</div>
+    <p class="lede" style="margin:0 0 14px"><b>It is resting.</b> It works, and nothing new will be built on it: what it does is moving into the Claude app, where the pages are read and marked.</p>
     <h1>A VS Code extension for a project you work on <em>with Lorisse</em>.</h1>
     <p class="lede">It keeps track of a project you do not read the code of: <b>where it stands, what waits for your read, what the machine spent.</b> You read the pages and mark them, in the same window as Claude Code.</p>
     <p class="small">It writes into a page only on your click, with an Undo. It runs nothing of the repository, and reaches no network.</p>
@@ -487,21 +408,20 @@
   </section>
 
  <div class="wrap">
-  <div class="stands">Where it stands: <a href="status/project_page.html">the extension's project page</a>, made by its own scripts.</div>
-
   <section class="leads" aria-label="Where to go next">
     <div class="leads-row">
       <a class="lead" href="/method/"><b>The method</b><span>The three pages of each part, the gate, and the guard rails the tool applies itself.</span><i>Read the method →</i></a>
-      <a class="lead home" href="/"><b>Back to Lorisse</b><span>What Lorisse is, who it is for, and where it stops.</span><i>Back to the start →</i></a>
+      <a class="lead home" href="/"><b>Back to the house</b><span>Why so serious, and what else comes out of it.</span><i>Back to the start →</i></a>
     </div>
   </section>
  </div>
 </main>
 
-<footer>
-  <div class="wrap row2">
-    <span><a href="/">whysoserious.wtf</a> · Lorisse, the extension · written by the agent</span>
-    <span>VS Code · Windows · made with AI, read as such</span>
+<footer class="foot">
+  <div class="wrap row">
+    <span class="name">why so serious?</span>
+    <span>The code: <a href="https://github.com/whysoserious-wtf" target="_blank" rel="noopener">github.com/whysoserious-wtf</a></span>
+    <span>Made with AI, to be read as such.</span>
   </div>
 </footer>
 
@@ -1123,24 +1043,6 @@
   });
 
   draw();
-})();
-</script>
-<script>
-/* the colour setting: Auto follows the system; Light and Dark are kept in this browser under the status pages' own key */
-(function () {
-  var g = document.getElementById("theme"); if (!g) return;
-  function set(v, save) {
-    if (v === "light" || v === "dark") document.documentElement.setAttribute("data-theme", v);
-    else { document.documentElement.removeAttribute("data-theme"); v = "auto"; }
-    var bs = g.querySelectorAll("[data-value]");
-    for (var i = 0; i < bs.length; i++) bs[i].setAttribute("aria-pressed", String(bs[i].getAttribute("data-value") === v));
-    if (save) { try { localStorage.setItem("pv-theme", v); } catch (e) { /* storage may be off */ } }
-  }
-  g.addEventListener("click", function (e) { var b = e.target.closest("[data-value]"); if (b) set(b.getAttribute("data-value"), true); });
-  window.addEventListener("storage", function (e) { if (e.key === "pv-theme") set(e.newValue || "auto", false); });
-  var v = null; try { v = new URLSearchParams(location.search).get("theme"); } catch (e) {}
-  if (!v) { try { v = localStorage.getItem("pv-theme"); } catch (e) { /* storage may be off */ } }
-  set(v || "auto", false);
 })();
 </script>
 </body>

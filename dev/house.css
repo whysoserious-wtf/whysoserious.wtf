@@ -149,9 +149,25 @@ p { margin: 0 0 14px; }
 @keyframes wss-flicker { 0%, 100% { opacity: 1; } 48% { opacity: .75; } 52% { opacity: 1; } }
 @keyframes wss-grain { 0% { transform: translate(0, 0); } 25% { transform: translate(-30px, 18px); } 50% { transform: translate(22px, -26px); } 75% { transform: translate(-14px, -10px); } 100% { transform: translate(0, 0); } }
 .wss-big { animation: wss-glitch 5s steps(1) infinite; }
+/* each letter jumps on its own paper, at its own moment; its tilt is kept (translate and rotate, not transform) */
+@keyframes wss-letter { 0%, 94%, 100% { translate: 0 0; rotate: 0deg; } 95% { translate: calc(var(--u) * -5) calc(var(--u) * 3); rotate: -4deg; } 96% { translate: calc(var(--u) * 4) calc(var(--u) * -2); rotate: 3deg; } 97% { translate: 0 0; rotate: 0deg; } }
+.wss-big .k { animation: wss-letter 7s steps(1) infinite; }
+.wss-big .k1  { animation-delay: -0.5s; }
+.wss-big .k2  { animation-delay: -3.1s; animation-duration: 9s; }
+.wss-big .k3  { animation-delay: -1.7s; }
+.wss-big .k4  { animation-delay: -4.6s; animation-duration: 6s; }
+.wss-big .k5  { animation-delay: -2.4s; animation-duration: 9s; }
+.wss-big .k6  { animation-delay: -5.3s; }
+.wss-big .k7  { animation-delay: -0.9s; animation-duration: 6s; }
+.wss-big .k8  { animation-delay: -3.8s; animation-duration: 9s; }
+.wss-big .k9  { animation-delay: -1.2s; }
+.wss-big .k10 { animation-delay: -4.9s; animation-duration: 6s; }
+.wss-big .k11 { animation-delay: -2.8s; animation-duration: 9s; }
+.wss-big .k12 { animation-delay: -5.7s; }
+.wss-big .k13 { animation-delay: -3.4s; animation-duration: 6s; }
 .wss-stage::after { animation: wss-flicker 2.8s linear infinite; }
 .grain { position: absolute; left: -80px; top: -100px; width: calc(100% + 160px); height: calc(100% + 200px); pointer-events: none; mix-blend-mode: overlay; opacity: .2; animation: wss-grain .5s steps(4) infinite; }
-@media (prefers-reduced-motion: reduce) { .wss-big, .wss-stage::after, .grain { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .wss-big, .wss-big .k, .wss-stage::after, .grain { animation: none; } }
 
 /* ---------- the home's opening ---------- */
 .hero { position: relative; overflow: hidden; padding: 56px 0 64px; text-align: center; }
