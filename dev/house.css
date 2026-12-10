@@ -128,6 +128,8 @@ p { margin: 0 0 14px; }
 @media (max-width: 359px) { .wss-small { --u: .85px; } }
 .wss-small .sp { width: calc(var(--u) * 8); }
 .wss-small .k { padding: calc(var(--u) * 3) calc(var(--u) * 2) calc(var(--u) * 1); }
+/* the frames inside three papers, as on the large row: the W's, the first E's, the O's */
+.wss-small .k1, .wss-small .k8, .wss-small .k11 { outline: 1px solid var(--on-paper); outline-offset: calc(var(--u) * -2); }
 .wss-small .k1  { font-size: calc(var(--u) * 26); transform: rotate(-2deg); }
 .wss-small .k2  { font-size: calc(var(--u) * 24); transform: rotate(1deg); }
 .wss-small .k3  { font-size: calc(var(--u) * 18); padding-top: calc(var(--u) * 6); transform: translateY(calc(var(--u) * 2)); }
@@ -143,7 +145,7 @@ p { margin: 0 0 14px; }
 .wss-small .k13 { font-size: calc(var(--u) * 27); padding: calc(var(--u) * 2) calc(var(--u) * 3) calc(var(--u) * 1); transform: rotate(4deg); }
 
 /* the motion: the short glitch every five seconds, the scanlines' flicker, the film grain. CSS only. */
-@keyframes wss-glitch { 0%, 90%, 100% { transform: none; clip-path: none; } 91% { transform: translate(-7px, 1px) skewX(-5deg); clip-path: inset(12% 0 50% 0); } 92% { transform: translate(5px, 0); clip-path: inset(55% 0 10% 0); } 93% { transform: none; clip-path: none; } }
+@keyframes wss-glitch { 0%, 93%, 100% { transform: none; } 94% { transform: translate(-4px, 1px) skewX(-3deg); } 95% { transform: translate(3px, 0); } 96% { transform: none; } }
 @keyframes wss-flicker { 0%, 100% { opacity: 1; } 48% { opacity: .75; } 52% { opacity: 1; } }
 @keyframes wss-grain { 0% { transform: translate(0, 0); } 25% { transform: translate(-30px, 18px); } 50% { transform: translate(22px, -26px); } 75% { transform: translate(-14px, -10px); } 100% { transform: translate(0, 0); } }
 .wss-big { animation: wss-glitch 5s steps(1) infinite; }
