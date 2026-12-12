@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ma cave</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="claude:search" content="La cave à vin d'une maison, une Climadiff dessinée étage par étage, bouteille par bouteille, dans un style comics noir, rouge et jaune. On touche un vin pour voir son appellation, ses cépages, quand le boire, et noter qu'on en a bu une. Inventaire de cave, gestion de bouteilles, garde et apogée.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#121214;--ink:#f2f0ea;--soft:#a9a7a0;--card:#1d1d21;--line:#3a3a40;--red:#e63226;--yel:#ffd23f;--wine:#5a1f2a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit}
+.wrap{max-width:1200px;margin:0 auto;padding-inline:max(16px,3vw)}
+.top{background:var(--yel);background-image:radial-gradient(rgba(230,50,38,.22) 1.6px,transparent 1.7px);background-size:11px 11px;border-bottom:4px solid #121212;color:#121212}
+.top .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding-block:14px}
+h1{font:400 clamp(36px,6vw,52px)/1 Bangers,Impact,sans-serif;letter-spacing:.03em;margin:0}
+#q{flex:1 1 240px;max-width:460px;font:16px Archivo,sans-serif;padding:9px 14px;min-height:44px;border:3px solid #121212;background:#fff;color:#121212;box-shadow:4px 4px 0 #121212}
+#q:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.stage{display:grid;gap:24px;padding-block:22px}
+@media (min-width:900px){.stage{grid-template-columns:minmax(380px,520px) 1fr;align-items:start}}
+/* la cave */
+.cave{background:#4a1a22;border:4px solid #121212;box-shadow:6px 6px 0 var(--red);padding:12px 12px 10px;border-radius:6px}
+.cave .head{display:flex;align-items:center;justify-content:space-between;background:#1a1a1a;border:2px solid #000;padding:6px 10px;margin-bottom:10px;border-radius:3px}
+.cave .head b{font:400 18px/1 Bangers,Impact,sans-serif;letter-spacing:.05em;color:#ddd}
+.lcd{font:700 15px/1 ui-monospace,monospace;color:#ff3a2a;background:#200;padding:3px 6px;border:1px solid #400;animation:clig 1s steps(2) infinite}
+@keyframes clig{50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.lcd{animation:none}}
+.inside{background:#0d0d0f;border:3px solid #000;padding:6px}
+.et{position:relative;border-bottom:7px solid #3a3a40;padding:6px 4px 4px;min-height:96px;display:grid;grid-template-columns:auto 1fr;gap:6px;align-items:end}
+.et:last-child{border-bottom:0;background:#18181b}
+.et .num{writing-mode:vertical-rl;transform:rotate(180deg);font:400 15px/1 Bangers,Impact,sans-serif;letter-spacing:.08em;color:#777;align-self:center}
+.rows{display:grid;gap:4px}
+.row{display:flex;align-items:flex-end;gap:6px;justify-content:space-around}
+.row.fond{opacity:.88}
+.row.fond .grp{--s:clamp(15px,4.2vw,22px)}
+.grp{--s:clamp(19px,5.4vw,28px);display:flex;flex-direction:column;align-items:center;gap:1px;background:none;border:2px solid transparent;border-radius:6px;padding:3px 4px;cursor:pointer}
+.grp:hover{border-color:#555}
+.grp:focus-visible{outline:3px solid var(--yel);outline-offset:1px}
+.grp.on{border-color:var(--yel);background:#2a2614}
+.grp.hit{border-color:var(--red);animation:blink .5s 4}
+@keyframes blink{50%{border-color:transparent}}
+.grp .ln{display:flex;gap:1px}
+.b{width:var(--s);height:var(--s);border-radius:50%;background:radial-gradient(circle at 50% 50%,var(--cap) 0 30%,rgba(255,255,255,.55) 31% 34%,var(--g2) 35% 60%,var(--g1) 61% 100%);box-shadow:inset 0 0 0 1.5px #000,inset 2px 2px 0 rgba(255,255,255,.12)}
+.b.out{opacity:.18}
+.grp small{font-size:12px;line-height:1.2;color:#cfcac0;max-width:18ch;margin-top:3px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vide{font-size:12px;color:#666;font-style:italic;padding:4px}
+.vrac{font-size:13px;color:#bbb;font-style:italic;padding:8px;border:2px dashed #555;border-radius:6px;background:none;cursor:pointer;text-align:start;width:100%}
+.vrac:hover,.vrac.on{border-color:var(--yel)}
+.cave .foot{display:flex;justify-content:space-between;font-size:12px;color:#d9b8be;margin-top:8px}
+/* la fiche */
+.side{display:grid;gap:18px}
+.card{background:var(--card);border:3px solid #121212;box-shadow:5px 5px 0 #000;padding:16px 18px}
+.card h2{font:400 30px/1.05 Bangers,Impact,sans-serif;letter-spacing:.03em;margin:0 0 4px}
+.card h3{font:400 22px/1 Bangers,Impact,sans-serif;letter-spacing:.04em;margin:0 0 10px;color:var(--yel)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chip{font-size:13px;font-weight:700;padding:2px 10px;border-radius:999px;border:2px solid #000;color:#121212}
+.dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;margin:10px 0;font-size:15px}
+.dl dt{color:var(--soft)}
+.dl dd{margin:0}
+.count{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px}
+.count .big{font:400 44px/1 Bangers,Impact,sans-serif}
+.btn{min-height:44px;padding:6px 14px;border:3px solid #121212;background:var(--yel);color:#121212;font-weight:800;cursor:pointer;box-shadow:3px 3px 0 #000}
+.btn.ghost{background:#2a2a30;color:var(--ink)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.note{font-size:14px;color:var(--soft);margin:8px 0 0}
+.taste{border-left:4px solid var(--yel);padding:4px 10px;margin:10px 0 0;font-size:15px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}
+.stat{background:#121214;border:2px solid var(--line);padding:8px 10px}
+.stat b{display:block;font:400 34px/1 Bangers,Impact,sans-serif}
+.stat span{font-size:13px;color:var(--soft)}
+.list{list-style:none;padding:0;margin:0;display:grid;gap:4px}
+.list button{width:100%;text-align:start;background:none;border:0;border-bottom:1px solid var(--line);padding:6px 2px;cursor:pointer;display:flex;justify-content:space-between;gap:10px}
+.list button:hover,.list button:focus-visible{background:#26262c;outline:none}
+.list .when{color:var(--soft);font-size:13px;white-space:nowrap}
+.muted{color:var(--soft);font-size:14px}
+@media (max-width:899px){#fiche{scroll-margin-top:12px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+ <h1>Ma cave</h1>
+ <input id="q" type="search" placeholder="Un vin, une appellation, un cépage…" aria-label="Chercher un vin" autocomplete="off">
+</div></header>
+
+<main class="wrap stage">
+ <section class="cave" aria-label="La cave à vin, étage par étage">
+  <div class="head"><b>Climadiff</b><span class="lcd" title="Le thermostat DTP-900 clignote : à remplacer">-8.8.8.</span></div>
+  <div class="inside" id="inside"></div>
+  <div class="foot"><span>Cave de vieillissement · d'occasion, 2021</span><span id="tot"></span></div>
+ </section>
+ <div class="side">
+  <article class="card" id="fiche" aria-live="polite"></article>
+  <section class="card" id="stats"></section>
+ </div>
+</main>
+
+<script>
+// ---- les vins, d'après Ploc et l'inventaire du 12 décembre 2026 ----
+// c : r rouge, b blanc, e effervescent · pos : f fond, d devant, s sol · cap : couleur de la capsule
+const W=[
+ {id:'rougeante',t:'La Rougeante',a:'Corbières',m:2025,c:'r',reg:'Languedoc-Roussillon',cep:'Carignan, grenache, mourvèdre, syrah',p:'Château La Rougeante',apo:[2026,2029],tc:16,deg:14.5,n:5,et:1,pos:'f',cap:'#c8243a',ploc:11,why:'Le rouge de tous les jours.'},
+ {id:'brouilly',t:'Brouilly Granit Rose',a:'Brouilly, cru du Beaujolais',m:2025,c:'r',reg:'Beaujolais',cep:'Gamay',p:'Vignerons des Crus du Beaujolais',apo:[2026,2029],tc:16,deg:13,n:2,et:1,pos:'f',cap:'#1f9a86',ploc:5},
+ {id:'rocaille',t:'Château La Rocaille',cu:'Caillaou Rouley',a:'Graves',m:2022,c:'r',reg:'Bordeaux',cep:'Merlot, cabernet sauvignon, petit verdot',p:'Château La Rocaille',apo:[2025,2030],tc:16,deg:12,n:4,et:1,pos:'d',cap:'#7a1626',ploc:6,fix:'Ploc le note en blanc : c\'est un rouge.'},
+ {id:'chenes',t:'Château Les Grands Chênes',a:'Médoc',m:2023,c:'r',reg:'Bordeaux',cep:'60 % merlot, 40 % cabernet sauvignon',p:'Bernard Magrez',apo:[2027,2035],tc:16,n:12,et:3,pos:'f',cap:'#2aa39a'},
+ {id:'castera',t:'Puy Castéra',a:'Saint-Estèphe',m:2025,c:'r',reg:'Bordeaux',cep:'Cabernet franc, cabernet sauvignon, merlot, petit verdot',p:'Laurent & Romain',apo:[2029,2036],tc:14,deg:12.5,n:6,et:3,pos:'f',cap:'#f05a32'},
+ {id:'allants',t:'Domaine des Allants',a:'Premières Côtes de Blaye',m:1999,c:'r',reg:'Bordeaux',cep:'Cabernet franc, merlot',p:'Nelly et Hervé Meynard',apo:[2002,2006],tc:17,deg:12.5,n:2,et:3,pos:'d',cap:'#3a2a2a',why:'Bio, élevé en fûts de chêne. Les plus vieilles de la cave.'},
+ {id:'taluau',t:'Joël Taluau',cu:'Les Racines du Temps',a:'Saint-Nicolas-de-Bourgueil',m:2025,c:'r',reg:'Loire',cep:'Cabernet franc',p:'Domaine Taluau-Foltzenlogel',apo:[2027,2032],tc:14,deg:13,n:6,et:4,pos:'d',cap:'#b8b8b8',prix:'Médaille d\'argent, Vignerons indépendants 2026'},
+ {id:'reignac',t:'Grand Vin de Reignac',a:'Bordeaux Supérieur',m:2024,c:'r',reg:'Bordeaux',cep:'Cabernet franc, cabernet sauvignon, merlot',p:'Château de Reignac',apo:[2030,2038],tc:17,deg:13.5,n:6,et:4,pos:'d',cap:'#d8a878'},
+ {id:'seguin',t:'L\'Angelot de Seguin',a:'Pessac-Léognan',m:2024,c:'r',reg:'Bordeaux',cep:'Cabernet sauvignon, merlot',p:'Château Seguin',apo:[2028,2034],tc:16,deg:13,n:6,et:4,pos:'f',cap:'#d8263a'},
+ {id:'sauvageonne',t:'Château La Sauvageonne',cu:'Les Ruffes',a:'Terrasses du Larzac',m:2024,c:'r',reg:'Languedoc-Roussillon',cep:'Grenache, syrah',p:'Gérard Bertrand',apo:[2027,2032],tc:16,deg:15,n:6,et:4,pos:'f',cap:'#a8182c'},
+ {id:'uby',t:'Domus Uby',a:'Côtes de Gascogne',m:2025,c:'b',reg:'Sud-Ouest',cep:'Sauvignon blanc, gros manseng',p:'Domaine Uby',apo:[2026,2027],tc:10,n:3,et:5,pos:'f',cap:'#3a8ad8',ploc:6,prix:'Médaille d\'or, Concours général agricole Paris 2026'},
+ {id:'hortense',t:'Cuvée Hortense',a:'Entre-deux-Mers',m:2025,c:'b',reg:'Bordeaux',cep:'Muscadelle, sauvignon blanc, sémillon',p:'Cheval Quancard',apo:[2026,2027],tc:8,deg:12,n:2,et:5,pos:'f',cap:'#d0783a',ploc:5,taste:{d:'10 octobre 2026',o:'À la maison, en apéro',n:73,t:'Goût boisé, sympa en apéro.'}},
+ {id:'wolf',t:'Wolfberger Crémant d\'Alsace',cu:'Brut',a:'Crémant d\'Alsace',c:'e',reg:'Alsace',cep:'Pinot blanc, pinot gris, riesling',p:'Wolfberger',tc:7,deg:12,n:12,et:6,pos:'s',cap:'#2a9a7a',about:1},
+ {id:'loire',t:'Crémant de Loire',cu:'Les Caractères, brut',a:'Crémant de Loire',c:'e',reg:'Loire',p:'Vins de la Vallée des Rois de France',tc:7,n:3,et:6,pos:'s',cap:'#6a3a9a',noPloc:1}
+];
+// dans Ploc, pas encore retrouvés : sans doute dans le vrac de l'étage 2
+const VRAC=[
+ {t:'Baron de Mautfaucon 2022',n:2},{t:'Château des Jacques, Moulin-à-Vent 2021',n:1},{t:'Clau de Nell, Anjou Violette 2018',n:1},{t:'Vincent Pinard, Sancerre Florès 2023 (blanc)',n:2}
+];
+const VU=['Domaine de la Croix, Médoc 1988','Château de la Croix, Médoc 1987','une bouteille de Rousset','plusieurs bouteilles aux capsules blanches et violettes'];
+const COL={r:{n:'Rouge',bg:'#b8323e',g1:'#24090d',g2:'#3a1218'},b:{n:'Blanc',bg:'#e8d878',g1:'#4a5418',g2:'#6a7424'},e:{n:'Bulles',bg:'#e8c050',g1:'#2a3a18',g2:'#3a4a20'}};
+const YEAR=new Date().getFullYear();
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const byId=id=>W.find(w=>w.id===id);
+
+// ---- ce qui a été bu, gardé dans la base de la page ----
+const bus={}; let db=null;
+try{Object.assign(bus,JSON.parse(localStorage.getItem('cave-bus')||'{}'))}catch(e){}
+const left=w=>Math.max(0,w.n-(bus[w.id]||0));
+async function drink(id,d){
+ bus[id]=Math.max(0,Math.min(byId(id).n,(bus[id]||0)+d));
+ try{localStorage.setItem('cave-bus',JSON.stringify(bus))}catch(e){}
+ drawAll();
+ const s=document.getElementById('save');
+ if(!db){if(s)s.textContent='Gardé sur cet appareil.';return}
+ try{await db.doc('bus/'+id).set({id,n:bus[id]});if(s)s.textContent='Enregistré.'}catch(e){if(s)s.textContent='Pas enregistré : seul le propriétaire de la page peut le noter.'}
+}
+
+// garde : où en est le vin cette année
+function garde(w){
+ if(!w.apo)return {k:'now',t:'À boire',d:'Se boit maintenant.'};
+ const [a,b]=w.apo;
+ if(YEAR<a)return {k:'wait',t:'À garder',d:`À boire de ${a} à ${b}.`};
+ if(YEAR>b)return {k:'past',t:'Apogée passée',d:`Son meilleur moment était ${a}–${b}. À ouvrir pour voir.`};
+ return {k:'now',t:YEAR===b?'À boire vite':'À boire',d:`À boire jusqu'en ${b}.`};
+}
+const GC={now:'#7fd38a',wait:'#8ab8ff',past:'#ffb04a'};
+
+// ---- dessin ----
+let sel='', hits=null;
+function pyramid(n){ // rangées du bas vers le haut
+ const w=Math.max(1,Math.ceil((Math.sqrt(8*n+1)-1)/2)); const rows=[]; let r=n, k=Math.min(w+1,n);
+ while(r>0){const m=Math.min(k,r);rows.push(m);r-=m;k=Math.max(1,k-1)}
+ return rows.reverse();
+}
+function grpHTML(w){
+ const c=COL[w.c], l=left(w); let i=0;
+ const lines=pyramid(w.n).map(m=>`<span class="ln">${Array.from({length:m},()=>`<i class="b${i++<w.n-l?' out':''}" style="--cap:${w.cap};--g1:${c.g1};--g2:${c.g2}"></i>`).join('')}</span>`).join('');
+ return `<button class="grp${sel===w.id?' on':''}${hits&&hits.has(w.id)?' hit':''}" data-id="${w.id}" aria-label="${esc(w.t)}, ${l} bouteille${l>1?'s':''}">${lines}<small>${esc(w.t.replace(/^Château /,''))}</small></button>`;
+}
+function drawCave(){
+ const el=document.getElementById('inside'); let h='';
+ for(let e=1;e<=6;e++){
+  const ws=W.filter(w=>w.et===e);
+  let body;
+  if(e===2) body=`<button class="vrac${sel==='vrac'?' on':''}" data-id="vrac">En vrac, pas encore inventorié</button>`;
+  else{
+   const f=ws.filter(w=>w.pos==='f'), d=ws.filter(w=>w.pos!=='f');
+   body=`<div class="rows">${f.length?`<div class="row fond">${f.map(grpHTML).join('')}</div>`:''}<div class="row">${d.length?d.map(grpHTML).join(''):'<span class="vide">devant : vide</span>'}</div></div>`;
+  }
+  h+=`<div class="et" aria-label="Étage ${e}"><span class="num">Étage ${e}</span>${body}</div>`;
+ }
+ el.innerHTML=h;
+ const tot=W.reduce((s,w)=>s+left(w),0);
+ document.getElementById('tot').textContent=`${tot} bouteilles, sans le vrac`;
+}
+function drawFiche(){
+ const f=document.getElementById('fiche');
+ if(sel==='vrac'){
+  f.innerHTML=`<h2>Étage 2 : le vrac</h2><p class="muted">Pas encore inventorié. On y a vu :</p><ul>${VU.map(v=>`<li>${esc(v)}</li>`).join('')}</ul><p class="muted">Dans Ploc mais pas encore retrouvés ailleurs, donc sans doute ici :</p><ul>${VRAC.map(v=>`<li>${esc(v.t)} · ${v.n}</li>`).join('')}</ul>`;
+  return;
+ }
+ const w=byId(sel);
+ if(!w){f.innerHTML=`<h3>Touchez un vin</h3><p class="muted" style="margin:0">Chaque rond est une bouteille, vue du bout. Les vins du fond sont en haut de chaque étage, ceux de devant en bas.</p>`;return}
+ const c=COL[w.c], g=garde(w), l=left(w);
+ f.innerHTML=`<h2>${esc(w.t)}</h2>${w.cu?`<div class="muted">${esc(w.cu)}</div>`:''}
+ <div class="chips"><span class="chip" style="background:${c.bg}">${c.n}</span>${w.m?`<span class="chip" style="background:#f2f0ea">${w.m}</span>`:''}<span class="chip" style="background:${GC[g.k]}">${g.t}</span></div>
+ <dl class="dl"><dt>Appellation</dt><dd>${esc(w.a)} · ${esc(w.reg)}</dd>${w.cep?`<dt>Cépages</dt><dd>${esc(w.cep)}</dd>`:''}<dt>Producteur</dt><dd>${esc(w.p)}</dd><dt>Quand</dt><dd>${esc(g.d)}</dd>${w.tc?`<dt>Servir à</dt><dd>${w.tc} °C</dd>`:''}${w.deg?`<dt>Degré</dt><dd>${w.deg} %</dd>`:''}<dt>Où</dt><dd>Étage ${w.et}, ${w.pos==='f'?'au fond':w.pos==='s'?'au sol':'devant'}</dd>${w.prix?`<dt>Prix</dt><dd>${esc(w.prix)}</dd>`:''}</dl>
+ ${w.why?`<p class="note">${esc(w.why)}</p>`:''}
+ ${w.taste?`<div class="taste"><b>${w.taste.n}/100</b> · ${esc(w.taste.d)}, ${esc(w.taste.o)}<br>« ${esc(w.taste.t)} »</div>`:''}
+ <div class="count"><span class="big">${l}</span><span>bouteille${l>1?'s':''}${w.about?' environ':''}</span>
+ <button class="btn" data-drink="1" ${l?'':'disabled'}>J'en ai bu une</button><button class="btn ghost" data-drink="-1" ${bus[w.id]?'':'disabled'}>Annuler</button></div>
+ <p class="note" id="save"></p>
+ ${w.ploc&&w.ploc!==w.n?`<p class="note">Ploc en compte ${w.ploc} ; la cave en avait ${w.n} le 12 décembre.</p>`:''}${w.noPloc?`<p class="note">Pas encore dans Ploc.</p>`:''}${w.fix?`<p class="note">${esc(w.fix)}</p>`:''}`;
+}
+function drawStats(){
+ const s=document.getElementById('stats');
+ const by=k=>W.filter(w=>w.c===k).reduce((a,w)=>a+left(w),0);
+ const now=W.filter(w=>left(w)&&garde(w).k==='now').sort((a,b)=>(a.apo?.[1]||0)-(b.apo?.[1]||0));
+ const past=W.filter(w=>left(w)&&garde(w).k==='past');
+ const wait=W.filter(w=>left(w)&&garde(w).k==='wait').sort((a,b)=>a.apo[0]-b.apo[0]);
+ const li=w=>`<li><button data-id="${w.id}"><span>${esc(w.t)}${w.m?' '+w.m:''} · ${left(w)}</span><span class="when">${w.apo?(garde(w).k==='wait'?'dès '+w.apo[0]:'jusqu\'en '+w.apo[1]):''}</span></button></li>`;
+ s.innerHTML=`<h3>Dans la cave</h3><div class="stats"><div class="stat"><b>${by('r')}</b><span>rouges</span></div><div class="stat"><b>${by('b')}</b><span>blancs</span></div><div class="stat"><b>${by('e')}</b><span>bulles</span></div></div>
+ <h3 style="margin-top:18px">À boire maintenant</h3><ul class="list">${now.map(li).join('')}</ul>
+ ${past.length?`<h3 style="margin-top:18px;color:#ffb04a">À ouvrir pour voir</h3><ul class="list">${past.map(li).join('')}</ul>`:''}
+ <h3 style="margin-top:18px;color:#8ab8ff">À garder</h3><ul class="list">${wait.map(li).join('')}</ul>`;
+}
+function drawAll(){drawCave();drawFiche();drawStats()}
+function pick(id){sel=sel===id?'':id;hits=null;drawAll();if(sel&&innerWidth<900)document.getElementById('fiche').scrollIntoView({behavior:'smooth',block:'start'})}
+document.addEventListener('click',e=>{
+ const d=e.target.closest('[data-drink]'); if(d){drink(sel,+d.dataset.drink);return}
+ const b=e.target.closest('[data-id]'); if(b){const id=b.dataset.id; if(b.closest('#stats')){sel=id;hits=new Set([id]);drawAll();document.querySelector(`.grp[data-id="${id}"]`)?.scrollIntoView({block:'center',behavior:'smooth'})}else pick(id)}
+});
+const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+document.getElementById('q').addEventListener('input',e=>{
+ const q=norm(e.target.value.trim());
+ hits=q?new Set(W.filter(w=>norm([w.t,w.cu,w.a,w.reg,w.cep,w.p,w.m].join(' ')).includes(q)).map(w=>w.id)):null;
+ if(hits&&hits.size===1){sel=[...hits][0]}
+ drawAll();
+});
+drawAll();
+(async()=>{try{
+ const d=await window.claude?.use?.('db'); if(!d)return; db=d;
+ const snap=await d.collection('bus').get();
+ for(const s of snap.docs){const v=s.data();if(v&&v.id)bus[v.id]=v.n}
+ drawAll();
+}catch(e){}})();
+</script>
+</body>
+</html>
