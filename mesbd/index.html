@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mes BD</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="claude:search" content="Les bandes dessinées d'une maison, rangées pièce par pièce sur des étagères dessinées dos par dos, dans un style comics noir, blanc, rouge et jaune. On choisit une pièce, on touche une étagère pour la voir en grand, puis une BD pour noter si on l'a lue, si on l'a aimée, ou si on en veut. Bédéthèque, catalogue de collection, inventaire de comics.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f1ea,#121214);--ink:light-dark(#121212,#f2f0ea);--soft:light-dark(#5b5b5b,#a9a7a0);--card:light-dark(#ffffff,#1d1d21);--line:light-dark(#121212,#3a3a40);--red:#e63226;--yel:#ffd23f;--blu:light-dark(#1f5fd1,#6b98ff)}
+/* toujours en noir, quel que soit le réglage de l'appareil */
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit}
+.wrap{max-width:1400px;margin:0 auto;padding-left:max(16px,3vw);padding-right:max(16px,3vw)}
+/* en-tête */
+.top{background:var(--yel);background-image:radial-gradient(rgba(230,50,38,.22) 1.6px,transparent 1.7px);background-size:11px 11px;border-bottom:4px solid #121212;color:#121212}
+.top .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding-block:14px}
+h1{font:400 clamp(36px,6vw,52px)/1 Bangers,Impact,sans-serif;letter-spacing:.03em;margin:0}
+.srch{position:relative;flex:1 1 240px;max-width:520px}
+#q{width:100%;font:16px Archivo,sans-serif;padding:9px 14px;min-height:44px;border:3px solid #121212;background:#fff;color:#121212;box-shadow:4px 4px 0 #121212}
+#q:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+#res{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:12;background:#fff;color:#121212;border:3px solid #121212;box-shadow:4px 4px 0 #121212}
+#res:empty{display:none}
+#res button{display:block;width:100%;text-align:start;padding:9px 14px;min-height:44px;border:0;border-bottom:1px solid #ddd;background:none;cursor:pointer}
+#res button:hover,#res button:focus-visible{background:#fff4c4;outline:none}
+#res button span{display:block;font-size:13px;color:#1f5fd1;font-weight:600}
+#res p{margin:0;padding:10px 14px}
+.rooms{display:flex;gap:8px;overflow-x:auto;flex:1 1 100%;padding-bottom:2px}
+.rooms button{flex:none;min-height:40px;padding:6px 14px;border:3px solid #121212;background:#fff;cursor:pointer;font-weight:800;font-size:14px}
+.rooms button[aria-pressed=true]{background:#121212;color:var(--yel)}
+.rooms button span{font-weight:600;opacity:.7;margin-left:4px}
+.rooms button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+/* scène : minicarte + grand meuble */
+.stage{display:grid;gap:22px;padding-block:22px}
+.mini{display:grid;grid-template-columns:repeat(var(--cols,3),minmax(0,1fr));gap:10px;align-content:start}
+.meuble{background:#fff;color:#121212;border:4px solid #121212;box-shadow:5px 5px 0 #121212;padding:0 6px}
+.meuble.sel{box-shadow:5px 5px 0 var(--red);border-color:var(--red)}
+.mn{display:block;width:100%;margin:0;padding:6px 0 4px;border:0;background:none;font:400 18px/1.1 Bangers,Impact,sans-serif;letter-spacing:.04em;text-align:center;cursor:pointer}
+.et{display:flex;flex-direction:column;justify-content:flex-end;width:100%;height:clamp(64px,9vw,84px);margin:0;padding:4px 1px 0;border:0;border-bottom:7px solid #d8d4cc;background:none;text-align:start}
+button.et{cursor:pointer}
+button.et:focus-visible{outline:3px solid var(--blu);outline-offset:-3px}
+.et.other span{font-size:12px;color:#777;font-style:italic;padding-bottom:4px}
+.sps{display:flex;align-items:flex-end;height:74%;overflow:hidden}
+.sps i{flex:1 1 0;min-width:1px;border:1px solid #121212;border-bottom:0;border-left-width:0}
+.sps i:first-child{border-left-width:1px}
+.sps i.gp{border:1px dashed var(--red);border-bottom:0}
+.el{font-size:12px;font-weight:600;line-height:1.3;padding:2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.empty{grid-column:1/-1;background:var(--card);border:3px dashed var(--line);padding:28px;text-align:center}
+.big{display:none}
+/* les dos */
+.dos{display:flex;align-items:flex-end;gap:1px;height:170px;width:100%;border-bottom:9px solid #d8d4cc}
+.grp{display:flex;align-items:flex-end;gap:1px;height:100%;padding:0;border:0;background:none;cursor:pointer;min-width:0}
+.grp:focus-visible{outline:3px solid var(--blu);outline-offset:1px}
+.grp.on{outline:3px solid var(--red);outline-offset:1px}
+.grp i{display:flex;flex-direction:column;align-items:center;flex:1 1 0;min-width:0;border:1px solid #121212;border-bottom:0;font-style:normal;overflow:hidden;padding:4px 0 0}
+.grp i em{flex:1 1 0;min-height:0;writing-mode:vertical-rl;transform:rotate(180deg);font:700 13px/18px Archivo,sans-serif;font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.grp i b{flex:none;height:22px;font:400 16px/22px Bangers,Impact,sans-serif;letter-spacing:.02em;white-space:nowrap}
+.grp.gap i{border:2px dashed var(--red);border-bottom:0;color:var(--red)!important}
+.box{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;height:100%;border:2px solid #121212;border-bottom:0;padding:5px 0}
+.box b{font:400 18px/1 Bangers,Impact,sans-serif}
+.box span{writing-mode:vertical-rl;transform:rotate(180deg);font:800 12px/1 Archivo,sans-serif;white-space:nowrap;overflow:hidden;max-height:80px}
+.dev{display:block;height:100%;width:auto;flex:none;max-width:34%}
+.dos:has(.dev){justify-content:space-between;padding:0 4px}
+/* tous les meubles ont la même hauteur, quel que soit leur nombre d'étagères */
+#big .lvl{height:calc(1400px / var(--n,7));margin-top:0;padding-top:8px;display:flex;flex-direction:column;overflow:hidden}
+#big .dos{height:auto;flex:1 1 0;min-height:0}
+#big .lab{flex:none;height:20px;overflow:hidden}
+#big .lvl > p{flex:none}
+.mini .meuble{display:flex;flex-direction:column;height:calc(8 * var(--eh,74px) + 34px)}
+.mini .et{flex:1 1 0;height:auto;min-height:0}
+@media (min-width:960px){.mini .meuble{--eh:60px}}
+.dev[aria-label="Mes orques Warhammer"]{width:100%;max-width:100%}
+#lv-G8 .dos{justify-content:space-evenly}
+.zoom .dos:has(.dev){gap:24px}
+.grp.toy{align-items:flex-end;justify-content:center;cursor:default}
+.pile{align-self:stretch;margin-top:12%;display:flex;align-items:center;justify-content:center;text-align:center;border:2px dashed #aaa;border-bottom:0;color:#777;font:italic 13px/1.3 Archivo,sans-serif;padding:6px;overflow:hidden}
+.zoom .pile{flex:none!important;width:200px}
+.heap{align-self:stretch;display:flex;align-items:flex-end;justify-content:center;min-width:0;overflow:hidden}
+.heap svg{display:block;width:100%;height:88%}
+.zoom .heap{flex:none!important;width:min(78vw,340px)}
+.zoom .heap svg{width:100%;height:72%}
+.grp.toy svg{display:block;height:62%;width:auto;max-width:100%}
+.zoom .grp.toy{width:64px}
+.txt{align-items:center;justify-content:center;color:#777;font-style:italic;font-size:14px;text-align:center}
+/* recherche : on surligne */
+.hunt .grp:not(.hit) i,.hunt .sps i:not(.hit){opacity:.18}
+.grp.hit{outline:3px solid var(--yel);outline-offset:1px}
+@media (min-width:960px){
+ .stage{grid-template-columns:300px minmax(0,1fr);align-items:start}
+ .mini{position:sticky;top:12px}
+ .mini .et{height:60px}
+ .big{display:block;background:#fff;color:#121212;border:5px solid #121212;box-shadow:8px 8px 0 #121212;padding:4px 12px 12px}
+ .bh{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:6px 0 2px}
+ .bh h2{margin:0;font:400 32px/1.05 Bangers,Impact,sans-serif;letter-spacing:.03em}
+ .nav{display:flex;gap:6px}
+ .nav button{min-width:44px;min-height:40px;border:3px solid #121212;background:#fff;cursor:pointer;font-weight:800}
+ .nav button:disabled{opacity:.3;cursor:default}
+ .lvl{margin-top:8px}
+ .lvl p{margin:0 0 2px;font:400 16px/1 Bangers,Impact,sans-serif;letter-spacing:.04em;color:#444}
+ .lvl.flash .dos{animation:fl 1.2s}
+ @keyframes fl{0%,60%{background:#fff4c4}100%{background:transparent}}
+}
+@media (prefers-reduced-motion:reduce){.lvl.flash .dos{animation:none}}
+/* zoom sur une étagère (téléphone) */
+.zoom{position:fixed;inset:0;z-index:15;background:rgba(18,18,18,.7);display:flex;align-items:flex-start;justify-content:center;padding:10px}
+.zoom[hidden]{display:none}
+.zin{background:#fff;color:#121212;border:4px solid #121212;box-shadow:6px 6px 0 var(--red);width:min(1100px,100%);padding:10px 12px 10px}
+.zh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.zh h2{margin:0;font:400 24px/1.05 Bangers,Impact,sans-serif;letter-spacing:.03em}
+.x{min-height:40px;min-width:40px;padding:4px 12px;border:3px solid #121212;background:#fff;color:#121212;cursor:pointer;font-weight:800}
+.zsc{overflow-x:auto}
+.zoom .dos{height:min(42vh,300px);width:max-content;min-width:100%}
+.zoom .grp{flex:none!important}
+.zoom .grp i{flex:none;width:30px;font-size:14px;line-height:28px}
+.zoom .box{flex:none;width:40px}
+.zoom .cons{width:auto}
+/* panneau d'une BD */
+.panel{position:relative;margin:12px 0 6px;background:#fff;color:#121212;border:3px solid #121212;box-shadow:5px 5px 0 var(--red);max-width:560px;--ax:40px;--soft:#5b5b5b;--bg:#f4f1ea;--line:#121212;--blu:#1f5fd1}
+.panel::before{content:"";position:absolute;top:-12px;left:clamp(12px,var(--ax),calc(100% - 24px));border:10px solid transparent;border-top:0;border-bottom:12px solid #121212}
+.panel::after{content:"";position:absolute;top:-7px;left:clamp(15px,calc(var(--ax) + 3px),calc(100% - 21px));border:7px solid transparent;border-top:0;border-bottom:8px solid #fff}
+.panel[hidden]{display:none}
+.zin{max-height:calc(100vh - 20px);overflow:auto}
+.pin{padding:10px 14px 12px}
+/* noms des séries sous l'étagère */
+.lab{display:flex;gap:1px;width:100%;margin-top:3px}
+.lab span{flex:1 1 0;min-width:0;font:700 13px/1.25 Archivo,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-top:3px solid transparent;padding-top:2px;color:#121212}
+.zoom .lab{width:max-content;min-width:100%}
+.zoom .lab span{flex:none}
+.ph{display:flex;align-items:center;gap:12px}
+.sw{flex:none;width:16px;height:52px;border:2px solid #121212}
+.ph div{flex:1}
+.ph h3{margin:0;font:800 18px/1.2 Archivo,sans-serif}
+.ph .sub{margin:2px 0 0;font-size:14px;color:var(--soft)}
+.pq{margin:8px 0 0;font-style:italic;font-size:14px}
+.acts{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:8px}
+.row{display:flex;align-items:center;gap:6px}
+.row svg{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;color:var(--soft)}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+.chips button{min-height:34px;padding:3px 10px;border:2px solid var(--line);border-radius:999px;background:var(--bg);cursor:pointer;font-size:13px;font-weight:600}
+.ph h3{font-size:16px}.ph .sub{font-size:13px}.sw{height:40px;width:12px}.pq{font-size:13px;margin-top:4px}
+@media (min-width:960px){.panel{max-width:860px}.acts{flex-wrap:nowrap}}
+.grp i.dots{justify-content:center}
+.grp i.dots b{font:800 18px/1 Archivo,sans-serif;letter-spacing:-1px;height:auto}
+.grp.blink,.et.blink{position:relative;z-index:2;animation:blink .35s 10 alternate}
+@keyframes blink{from{outline:6px solid var(--red);outline-offset:3px;box-shadow:0 0 0 9px rgba(230,50,38,.35)}to{outline:6px solid transparent;outline-offset:3px;box-shadow:none}}
+@media (prefers-reduced-motion:reduce){.grp.blink,.et.blink{animation:none;outline:6px solid var(--red);outline-offset:3px}}
+.chips button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.chips button.want[aria-pressed=true]{background:var(--yel);border-color:#121212;color:#121212}
+.chips button:focus-visible{outline:3px solid var(--blu);outline-offset:2px}
+.pn{margin:8px 0 0;font-size:13px;color:var(--blu);font-weight:600}
+.ps{margin:8px 0 0;font-size:13px;color:var(--soft)}
+.ps:empty{display:none}
+/* chiffres, envies, notes */
+.stats{border-top:4px solid var(--line);padding-block:24px 36px}
+.stats .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:22px}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-content:start}
+.fig{background:var(--card);border:3px solid var(--line);box-shadow:4px 4px 0 var(--line);padding:8px 12px}
+.fig b{display:block;font:400 32px/1 Bangers,Impact,sans-serif;letter-spacing:.03em}
+.fig span{font-size:13px;color:var(--soft)}
+.fig.r b{color:var(--red)}
+.stats h2{margin:0 0 8px;font:400 26px/1.05 Bangers,Impact,sans-serif;letter-spacing:.03em}
+.stats ul{margin:0;padding-left:18px}
+.stats li{margin-bottom:5px}
+.lk{border:0;background:none;padding:0;font-weight:800;text-decoration:underline;cursor:pointer;text-align:start}
+.foot{font-size:13px;color:var(--soft);padding-bottom:28px}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+<h1>Mes BD</h1>
+<div class="srch"><input id="q" type="search" placeholder="Où est… ? Un titre, un auteur" aria-label="Chercher où est rangée une BD" autocomplete="off"><div id="res"></div></div>
+<nav class="rooms" id="rooms" aria-label="Pièces"></nav>
+</div></header>
+
+<main class="wrap stage" id="stage">
+<section class="mini" id="mini" aria-label="Les meubles de la pièce"></section>
+<section class="big" id="big" aria-live="polite"></section>
+</main>
+
+<section class="stats"><div class="wrap" id="stats"></div></section>
+<p class="wrap foot">Dicté à Lorisse, d'après les photos du 12 décembre 2026. Ce que vous cochez est gardé ici, et Lorisse peut le relire.</p>
+
+<div id="zoom" class="zoom" hidden role="dialog" aria-labelledby="zt"><div class="zin"><div class="zh"><h2 id="zt"></h2><button id="zclose" class="x" aria-label="Fermer">✕</button></div><div class="zsc"><div class="dos" id="zd"></div><div class="lab" id="zl"></div></div></div></div>
+
+<aside id="panel" class="panel" hidden aria-live="polite"><div class="pin" id="pin"></div></aside>
+
+<script>
+{
+// ---- la collection de Charles : [fiche, titre, auteurs, nb, ce que j'ai, lu (1,0,2 ne sait plus), avis, drapeaux c coup de cœur d double, envie, trou] ----
+const D=[
+["B-0002","Walking Dead","Robert Kirkman, Charlie Adlard",33,"Tomes 1 à 33, la série complète",1,"Vraiment cool.","a",""],
+["B-0003","Walking Dead : Negan est là !","Robert Kirkman, Charlie Adlard",1,"Hors-série",1,"","",""],
+["B-0004","Walking Dead : L'Étranger","Brian K. Vaughan, Marcos Martin",1,"One-shot",1,"","",""],
+["B-0005","Marvel Zombies","Robert Kirkman, Sean Phillips…",12,"Tomes 1 à 8, le 5 et le 7 en double, La Famine, Evil Dead",1,"Assez incroyable, mais ça s'essouffle.","ad",""],
+["B-0006","30 jours de nuit","Steve Niles, Ben Templesmith",5,"Tomes 1 à 5",1,"Très très cool, très joli.","c",""],
+["B-0007","Nocturnals","Dan Brereton",1,"Volume 1",0,"","",""],
+["B-0008","Frisko Invader","Ledouble, Niro",1,"Numéro 1",2,"Je ne m'en souviens pas.","",""],
+["B-0009","28 jours plus tard : Le Contrecoup","",1,"",1,"Ça ne doit pas être incroyable.","",""],
+["B-0010","Y, le dernier homme","Brian K. Vaughan, Pia Guerra",10,"Tomes 1 à 10, le 10 en anglais",1,"","",""],
+["B-0011","Dracula de Bram Stoker","Roy Thomas, Mike Mignola, John Nyberg",1,"",1,"Très cool.","a",""],
+["B-0012","Mortis Junior","Gary Whitta, Ted Naifeh",2,"1. La rentrée qui tue · 2. L'été meurtrier",null,"Incroyable.","c","La suite, s'il y en a une"],
+["B-0013","Hellboy","Mike Mignola",14,"Tomes 1 et 3 à 15",null,"","","","Pas de tome 2"],
+["B-0014","Hellboy : Histoires bizarres","",3,"Tomes 1 à 3",null,"","",""],
+["B-0015","Hellboy en enfer","Mike Mignola",2,"Tomes 1 et 2",2,"","",""],
+["B-0016","Hellboy : Rencontres","James Robinson, Mike Mignola, Scott Benefiel",1,"Semic Books",null,"","",""],
+["B-0017","Hellboy : El Hombre Retorcido","Mike Mignola, Richard Corben",1,"",null,"","",""],
+["B-0018","BPRD","Univers Hellboy",8,"Tomes 1 à 6, 8 et 9",null,"Ça commence à être relou.","","","Pas de tome 7 sur l'étagère"],
+["B-0019","Abe Sapien","Univers Hellboy",1,"Tome 1",null,"Ça fait trop d'Hellboy.","",""],
+["B-0020","Le Cycle des épées","Mike Mignola",1,"",null,"","",""],
+["B-0021","Jenny Finn","Mike Mignola, Troy Nixey, Farel Dalrymple",1,"",null,"","",""],
+["B-0023","L'Homme à tête de vis","Mike Mignola",1,"",null,"","",""],
+["B-0024","Hellboy : L'Armée maudite","",1,"Un livre, pas une BD",null,"","",""],
+["B-0025","Les Tortues Ninja classiques","",2,"Tomes 1 et 2",null,"","","La suite : tome 3 et plus"],
+["B-0026","Iron Wolf : Les feux de la révolution","Howard Chaykin, John Francis Moore, Mike Mignola, P. Craig Russell",1,"",null,"","",""],
+["B-0027","Zombies","Olivier Peru, Sophian Cholet, Simon Champelovier",4,"Tomes 1 à 4",null,"","",""],
+["B-0028","No Zombies","Olivier Peru, Simon Champelovier…",3,"Le livre de Joseph, de Cassandra, de Lila",null,"","",""],
+["B-0029","Frankenstein, le monstre est vivant","Steve Niles, Bernie Wrightson",1,"Tome 1",0,"","",""],
+["B-0030","Apocalypse sur Carson City","Griffon",3,"3 tomes",0,"","",""],
+["B-0031","Monkey Bizness","",2,"1. Arnaque, banane et cacahuètes · 2. Les cacahuètes sont cuites",2,"","",""],
+["B-0033","The Chill","Jason Starr, Mick Bertilorenzi",1,"",0,"","",""],
+["B-0034","Vendredi 13","Justin Gray, Jimmy Palmiotto, Adam Archer, Peter Guzman",1,"",1,"","",""],
+["B-0035","Locke & Key","Joe Hill, Gabriel Rodríguez",7,"Tomes 1 à 6, et L'Âge d'or",null,"","",""],
+["B-0036","Sweet Tooth","Jeff Lemire",1,"Volume 1",0,"","",""],
+["B-0037","Wanted","Mark Millar, J. G. Jones",1,"",null,"J'ai beaucoup aimé.","c",""],
+["B-0038","Le Transperceneige","Jacques Lob, Jean-Marc Rochette, Benjamin Legrand",1,"",null,"","",""],
+["B-0039","Tony Chu","John Layman, Rob Guillory",1,"Seulement le tome 1",null,"","",""],
+["B-0040","Deadman","Kelly Jones, Mike Baron",2,"1. Si on allait au cirque · 2. Acrobaties posthumes",null,"C'était marrant.","",""],
+["B-0041","Block 109","Vincent Brugeas, Ronan Toulhoat",1,"",null,"C'était cool.","",""],
+["B-0042","Bone","Jeff Smith",1,"Tome 1, La Forêt sans retour",null,"","",""],
+["B-0043","Chaos Team","Vincent Brugeas, Ronan Toulhoat",1,"Tome 1.1",null,"","",""],
+["B-0044","Silent Jenny","Mathieu Bablet",1,"",null,"C'était pas ouf.","",""],
+["B-0045","Bertille et Bertille : L'étrange boule rouge","Éric Stalner",1,"",null,"","",""],
+["B-0046","La Bombe","Alcante, Laurent-Frédéric Bollée, Denis Rodier",1,"",null,"Génial.","c",""],
+["B-0047","Hellboy : La Bible infernale","Mike Mignola",1,"Un artbook",null,"","",""],
+["B-0048","Punk Rock Jesus","Sean Murphy",1,"",0,"","",""],
+["B-0049","Blacksad","Juan Díaz Canales, Juanjo Guarnido",7,"Tomes 1 à 7",null,"Cool, mais au bout d'un moment c'est chiant.","",""],
+["B-0050","Julius Corentin Acquefacques","Marc-Antoine Mathieu",5,"L'Origine, La Qu…, Le Processus, L'Épaisseur du miroir, La 2,333e dimension",null,"Truc de ouf.","c","Le Début de la fin, Le Décalage"],
+["B-0051","Tintin","Hergé",2,"Le Crabe aux pinces d'or, Vol 714 pour Sydney",null,"","",""],
+["B-0052","Il faut flinguer Ramirez","Nicolas Petrimaux",2,"Les 2 tomes ; le 1 en double, sorti du meuble droit",null,"","d",""],
+["B-0053","Quelqu'un à qui parler","Grégory Panaccione",1,"",null,"","",""],
+["B-0054","Lucien","Carayol, Sénégas",1,"",0,"","",""],
+["B-0055","Les Reflets du monde","Fabien Toulmé",1,"",null,"","",""],
+["B-0056","La Forêt","Vincent Perez, Tiburce Oger",1,"",null,"","",""],
+["B-0057","Soda","Philippe Tome, Bruno Gazzotti",15,"Tomes 1 à 12, le hors-série, Révélations et un album bonus",null,"","",""],
+["B-0153","Pigalle 1950","Arroyo, Christin",1,"",null,"","",""],
+["B-0058","Akademy","Blondel, Rouvin, Kepon",4,"Tomes 1 à 4",null,"Bien, mais pas oufissime.","",""],
+["B-0059","L'Étoile du désert","Stephen Desberg, Enrico Marini",2,"Tomes 1 et 2",null,"Je ne m'en souviens pas trop.","",""],
+["B-0060","H. H. Holmes","Fabuel, Le Henanff",1,"Tome 1, Englewood",null,"Je ne m'en souviens pas.","",""],
+["B-0061","The Boys","Garth Ennis, Darick Robertson",20,"Tomes 1 à 19, et Dear Becky",null,"","",""],
+["B-0062","Kick-Ass","Mark Millar, John Romita Jr.",3,"Tomes 1 et 2, et Hit-Girl",null,"Truc de ouf.","c","Kick-Ass 3, The New Girl, les Hit-Girl suivants"],
+["B-0063","Red Team","Garth Ennis",1,"Tome 1, Les règles",null,"Je ne m'en souviens pas trop.","",""],
+["B-0064","The Ten Grand","J. M. Straczynski, Ben Templesmith, C. P. Smith",1,"Tome 1, D'amour et de mort",null,"Pas mal, je crois.","",""],
+["B-0065","The Goon","Eric Powell",10,"10 tomes",null,"Ça s'essouffle au bout d'un moment.","",""],
+["B-0066","No Hero","Warren Ellis, Juan José Ryp",1,"",null,"Ça ne m'a pas marqué.","",""],
+["B-0067","Codeflesh","Joe Casey, Charlie Adlard",1,"",null,"","",""],
+["B-0068","Zone d'ombre","Glen Brunswick, John Romita Jr., Klaus Janson, Crabtree",1,"",null,"Super cool, super classe.","c",""],
+["B-0069","Sin City","Frank Miller",7,"Toute la série",null,"","",""],
+["B-0070","Batman Damned","Brian Azzarello, Lee Bermejo",1,"",null,"","",""],
+["B-0071","Batman : Cri dans la nuit","Archie Goodwin, Scott Hampton",1,"Comics USA",null,"","",""],
+["B-0072","Batman : Gotham au XIXe siècle","Brian Augustyn, Mike Mignola, Eduardo Barreto",1,"",null,"","",""],
+["B-0073","Anthologies DC","",3,"Super-vilains, Joker, Batman",null,"","",""],
+["B-0074","Batman : Secrets","Sam Kieth",1,"",null,"","",""],
+["B-0075","Batman : The Killing Joke","Alan Moore, Brian Bolland",1,"En deux exemplaires, un peut-être en VO",null,"","d",""],
+["B-0076","Batman : Terminal","John Paul Leon, Benjamin Percy",1,"",null,"","",""],
+["B-0077","Batman et le Moine fou","Matt Wagner",1,"Plus quelques hors-séries",null,"","",""],
+["B-0078","Batman : Harvest Breed","George Pratt",1,"",null,"","",""],
+["B-0079","Batman : Un deuil dans la famille","Jim Starlin, Jim Aparo",1,"",null,"","",""],
+["B-0080","Batman : Prédateurs nocturnes","A. J. Lieberman, Devin Grayson, Jean-Jacques Dzialowski",1,"Semic Books, 2005",null,"","",""],
+["B-0081","Batman : Sombre reflet","Scott Snyder, Jock, Francesco Francavilla",2,"Tomes 1 et 2",null,"","",""],
+["B-0082","Batman : Sanctuaire","Mike Mignola",1,"",null,"","",""],
+["B-0083","Batman : Azrael","Joe Quesada, Kevin Nowlan, Dennis O'Neil",1,"",null,"","",""],
+["B-0084","Batman : Vengeance oblige","Frank Miller, David Mazzucchelli",2,"1. L'Aube noire · 2. Nuit blanche",null,"","",""],
+["B-0085","Batman : Happy Birthday","Bolland, Colan, Ellison, Goodwin, Kubert, Sienkiewicz…",1,"Souffle les bougies",null,"","",""],
+["B-0086","Batman : Appelez-moi Jack","Mike Mignola, P. Craig Russell, Brian Augustyn",1,"",null,"","",""],
+["B-0087","Batman : Dark Victory","",4,"Tomes 1 à 4, Semic Books",null,"","",""],
+["B-0088","Batman : D'ombre et de lumière","",2,"Numéros 1 et 2",null,"","",""],
+["B-0089","Gotham Central","",5,"1 et 2 chez Semic ; Extinction ; Pris pour cible ; Affaires non classées",null,"","",""],
+["B-0090","Batman : Un long Halloween","",4,"Volumes 1 à 4",null,"","",""],
+["B-0091","Batman : Silence","",2,"Première et deuxième partie",0,"Je crois que je ne l'ai pas lu.","",""],
+["B-0092","Joker","Brian Azzarello, Lee Bermejo",1,"",null,"","",""],
+["B-0093","Watchmen","Alan Moore, Dave Gibbons",1,"",null,"","",""],
+["B-0094","Transmetropolitan","Warren Ellis, Darick Robertson",1,"Un gros tome, année 5",null,"","",""],
+["B-0095","Elektra Saga","Frank Miller, Klaus Janson",4,"4 tomes",null,"","",""],
+["B-0096","La Ligue des gentlemen extraordinaires","Alan Moore, Kevin O'Neill",3,"L'intégrale (Panini), l'Omnibus en anglais, et un album Éditions USA",null,"","",""],
+["B-0097","Batman : portrait du Dark Knight","",1,"Plutôt un artbook",null,"","",""],
+["B-0098","Batman : Les Fous d'Arkham","Grant Morrison, Dave McKean",1,"",null,"","",""],
+["B-0099","Batman ! (Black & White)","Collectif : Gaiman, Bisley, Bolland, Chaykin, Corben, Kubert…",1,"Éditions USA, 1996",null,"","",""],
+["B-0100","Batman : Dark Knight","Frank Miller",6,"Tomes 1 à 4, et La Relève 1 et 2",null,"","",""],
+["B-0101","Batman : The Dark Prince Charming","Enrico Marini",2,"Tomes 1 et 2",null,"","",""],
+["B-0102","Je suis leur silence","Jordi Lafebre",1,"",null,"","",""],
+["B-0103","Mutafukaz","Run",1,"L'intégrale",null,"","",""],
+["B-0104","La tétralogie du Monstre","Enki Bilal",4,"Le Sommeil du monstre, 32 décembre, Rendez-vous à Paris, Quatre ?",1,"","",""],
+["B-0105","Bilal : Nikopol et les autres","Enki Bilal, Pierre Christin",9,"La Croisière des oubliés, Le Vaisseau de pierre, La Ville qui n'existait pas, Les Phalanges de l'Ordre noir, Hors-jeu, Mémoires d'outre-temps, Mémoires d'outre-espace, La Foire aux immortels, la Trilogie Nikopol",1,"","",""],
+["B-0168","Un petit fascicule sur Bilal","",1,"",null,"","",""],
+["B-0106","V pour Vendetta","Alan Moore, David Lloyd",6,"6 tomes",1,"J'ai préféré le film, je l'ai vu avant.","",""],
+["B-0107","L'Incroyable Histoire du sexe","Philippe Brenot, Laetitia Coryn",1,"",null,"","",""],
+["B-0108","La Caste des Méta-Barons","Jodorowsky, Gimenez",8,"8 tomes",1,"C'est débile, débile bien !","a",""],
+["B-0109","Universal War One et Two","Denis Bajram",8,"One : 6 tomes · Two : 2 tomes",1,"Universal War One, c'est fou.","c","La suite d'Universal War Two"],
+["B-0110","Yiu, premières missions","",7,"7 tomes",1,"C'est cool.","a","D'autres tomes, d'occasion ou autre"],
+["B-0111","Sanctuaire","Xavier Dorison, Christophe Bec",3,"USS Nebraska, Le Puits des abîmes, Môth",1,"C'est vraiment cool.","a",""],
+["B-0112","Les Technopères","Jodorowsky, Janjetov, Beltran",8,"8 tomes",1,"Lu plusieurs fois.","a",""],
+["B-0113","Les Chroniques de la Lune noire","",16,"14 tomes, et Les Arcanes : Ghorghor Bey, Pile-ou-Face",1,"C'est ouf. Pas besoin de la suite : j'aime bien les trucs qui s'arrêtent.","c",""],
+["B-0114","La Quête de l'oiseau du temps","Le Tendre, Loisel",10,"Les 4 premiers, et Avant la Quête 1 à 6",1,"C'est la Quête de l'oiseau du temps, pas grand-chose à dire.","a",""],
+["B-0115","Elric","",4,"4 tomes",1,"Lu une fois, beaucoup aimé.","c",""],
+["B-0116","Arawn","Le Breton, Grenier",8,"Tomes 1 à 6, le 5 en double, et un grand album",1,"Très très joli.","ad",""],
+["B-0117","Marlysa","Jean-Charles Gaudin, Jean-Pierre Danard",5,"5 tomes",1,"Pas ouf, un peu gentillet.","",""],
+["B-0118","Les Forêts d'Opale","Arleston, Pellet",9,"Tomes 1 à 8, le 6 en double",1,"Un sous-Lanfeust : pas forcément envie d'avoir la fin.","d",""],
+["B-0119","Le Donjon de Naheulbeuk","Lang, Poinsot",5,"Saisons 1 et 2, parties 1 et 2, et Les Arcanes de Naheulbeuk 1",1,"Mon délire Naheulbeuk d'une période.","",""],
+["B-0120","Merlin et Lancelot","Istin, Lambert, Stambecco",2,"Merlin 1 · Lancelot 1",null,"","",""],
+["B-0121","Le Prince de la nuit","Yves Swolfs",6,"6 tomes",1,"Très joli. Un pote me l'avait filé il y a très longtemps.","a",""],
+["B-0122","Les Gnomes de Troy","Arleston, Tarquin",1,"Le tome 3",null,"","",""],
+["B-0123","Eva","Aude Picault",1,"",null,"","",""],
+["B-0124","Le Travail m'a tué","Grégory Mardon, Hubert Prolongeau, Arnaud Delalande",1,"",null,"","",""],
+["B-0125","Ces jours qui disparaissent","Timothé Le Boucher",1,"",null,"","",""],
+["B-0126","Anaïs Nin","Léonie Bischoff",1,"Sur la mer des mensonges",null,"","",""],
+["B-0127","Blanche","Maëlle Réat",1,"",null,"","",""],
+["B-0128","La Survie de l'espèce","Paul Jorion, Grégory Maklès",1,"",null,"","",""],
+["B-0129","Economix","Michael Goodwin, Dan E. Burr",1,"",null,"","",""],
+["B-0130","Environnement toxique","Kate Beaton",1,"",null,"","",""],
+["B-0131","Boulet","Boulet, Pénélope Bagieu",3,"Notes 1 et 2, et La Page blanche",0,"Les Notes, pas lues.","",""],
+["B-0132","L'Emprise","Fiamma Luzzati, Camille Eyquem",1,"",null,"","",""],
+["B-0133","L'Arabe du futur","Riad Sattouf",6,"Tomes 1 à 6",null,"","",""],
+["B-0134","Le Retour à la terre","Ferri, Larcenet",1,"L'intégrale 1, petit format",null,"","",""],
+["B-0135","Margaux Motin","Margaux Motin",5,"La Tectonique des plaques, J'aurais adoré être ethnologue, La Théorie de la contorsion, Le Printemps suivant 1 et 2",null,"","",""],
+["B-0136","Tu mourras moins bête","Marion Montaigne",4,"Tomes 1 et 2, en grand format et en poche",null,"","d",""],
+["B-0137","Pénélope Bagieu","Pénélope Bagieu",4,"Ma vie est tout à fait fascinante, Joséphine 1 à 3",null,"","",""],
+["B-0138","Demon","Jason Shiga",2,"Volumes 1 et 2",0,"Pas lus, je crois.","",""],
+["B-0139","Mon ami Dahmer","Derf Backderf",1,"",null,"","",""],
+["B-0140","The Unwritten","Mike Carey, Peter Gross",1,"Tommy Taylor and the Bogus Identity",null,"","",""],
+["B-0141","Icare","Moebius, Jirō Taniguchi",1,"",null,"","",""],
+["B-0142","Naja","Bengal, Jean-David Morvan",1,"L'intégrale",null,"","",""],
+["B-0143","Forbidden Zone","",4,"Tomes 1 à 4",null,"","",""],
+["B-0144","Cosmik Roger","Julien Solé",6,"Tous : le premier, et 2 à 6",null,"","",""],
+["B-0145","Litteul Kévin","Coyote",1,"Un album",null,"Vraiment pas ouf.","",""],
+["B-0146","Les Bidochon","Binet",16,"Tomes 1 à 9, 11 à 16, et 20",null,"","","","Pas de 10 ni de 17 à 19 dans ma liste : la numérotation change peut-être selon les éditions"],
+["B-0151","Gaston","Franquin",18,"Numérotation mélangée selon les éditions",null,"","d",""],
+["B-0147","Sœur Marie-Thérèse des Batignolles","Maëster",7,"Tomes 1 à 5, La Guerre sainte, et un album chez Drugstore",null,"","",""],
+["B-0148","Meurtres fatals graves","Maëster",1,"Fluide Glacial",null,"","",""],
+["B-0149","Idées noires","Franquin",1,"L'intégrale",null,"","",""],
+["B-0150","Gotlib inédit","Gotlib",1,"",null,"","",""],
+["B-0154","Marsupilami","Franquin, Batem…",16,"Albums 0 à 15",null,"","",""],
+["B-0155","Les Schtroumpfs","Peyo",25,"1 à 21 sauf le 16, Schtroumpferies 1 à 4, et un double album offert par papa ; le 4 est dans les vieilles BD du meuble gauche",null,"","","","Pas de 16 ; le 4 est rangé à part, dans les vieilles BD"],
+["B-0156","Spirou et Fantasio, Astérix","Franquin ; Goscinny, Uderzo…",3,"Le Nid des Marsupilamis, Z comme Zorglub, Astérix et le Griffon",null,"","",""],
+["B-0157","Lucky Luke et Rantanplan","Morris, Goscinny…",5,"Les Rivaux de Painful Gulch, La Ballade des Dalton, Le Ranch maudit, La Guérison des Dalton, Rantanplan : Otage",null,"","",""],
+["B-0158","Les Tuniques bleues","Cauvin, Lambil",4,"2, 3, 8 et 21",null,"","",""],
+["B-0159","Kid Paddle","Midam",14,"Tomes 1 à 13, et Kid Paddle Monsters",null,"","",""],
+["B-0160","Game Over","Midam, Adam",11,"Tomes 1 à 11",null,"","",""],
+["B-0162","Batman Day Collector 2020","",1,"",null,"","",""],
+["B-0163","Le Petit Spirou","Tome, Janry",3,"Tomes 1 et 2 (Niffle), et Trait d'humour",null,"","",""],
+["B-0164","Les cinq ami·e·s l'échappent belle in extremis","Fabcaro",1,"6 pieds sous terre",null,"","",""],
+["B-0165","Terre des hommes","Saint-Exupéry, Riad Sattouf",1,"Illustré par Riad Sattouf",null,"","",""],
+["B-0166","Orc Stain","James Stokoe",1,"Volume 1, en anglais (Image Comics)",null,"","",""],
+["B-0167","Le Chat","Philippe Geluck",3,"Tomes 1 et 2, et le best-of Entre chats",null,"","",""]
+];
+const ALICE=[];
+const MEUBLE={G:'Meuble gauche',M:'Meuble milieu',D:'Meuble droit'};
+const LOC=[["D2",2,6],["D3",7,26],["D4",27,48],["D6",49,60],["M4",52,52],["D6",151,151],["D6",153,153],["M2",61,69],["M3",70,96],["M4",97,103],["G2",104,112],["G4",113,122],["M5",123,134],["M6",135,142],["M7",143,150],["D7",154,160],["M3",162,162],["M5",163,163],["M6",164,165],["D4",166,166],["M6",131,131],["M7",167,167],["G1",107,107],["G2",168,168]];
+const locOf=id=>{const n=+id.slice(2);let l='';for(const [c,a,b] of LOC)if(n>=a&&n<=b)l=c;return l};
+const items=[
+ ...D.map(r=>({id:r[0],t:r[1],a:r[2],n:r[3],o:r[4],lu:r[5],av:r[6],f:r[7],w:r[8],g:r[9]||'',loc:locOf(r[0])})),
+ ...ALICE.map(r=>({id:r[0],t:r[1],a:r[2],n:r[3],o:r[4],lu:null,av:'',f:'',w:r[6]||'',g:'',loc:r[5]}))];
+const OTHER={};
+const NOTE={};
+const ROOMS=[
+ {k:'bureau',n:'Bureau de Charles',m:['G','M','D'],s:{G:8,M:7,D:7}},
+ {k:'jeu',n:'Salle de jeu',m:[]}];
+
+// ---- dessiné d'après les photos : [fiche, nombre, couleur(s), libellé, {sh nom, st premier numéro, nums}] ----
+const R={
+ D1:{games:[["Half-Life","#5a5f66","λ"],["Half-Life","#e07a1f","λ"],["Opposing Force","#7ac943","λ"],["Doom II","#b3261e","II"],["Dark Forces","#2a7a7a","★"],["Jedi Knight","#1c1c1c","★"],["Rebel Assault","#2c4aa0","★"],["Fallout","#e8c34a","☢"],["Alerte rouge","#c0392b","★"],["Hit the Road","#5aa0d8","♞"],["Monkey Island","#3b2a5a","☠"],["Full Throttle","#1a1a1a","⚙"],["Wayne's World","#2a8ad8","♪"],["Commandos","#2b3a2b","✦"],["Prophecy","#1f5a6a","✧"],["Manette Steam","#2b2b2b","◉"]]},
+ D2:[["B-0002",33,"#1e3a34","Walking Dead 1 à 33",{sh:"Walking Dead",st:1}],["B-0004",1,"#222","Walking Dead : L'Étranger",{sh:"L'Étranger"}],["B-0003",1,"#2a2a2a","Walking Dead : Negan est là !",{sh:"Negan"}],["B-0005",1,"#9aa34a","Marvel Zombies : La Famine",{sh:"La Famine"}],["B-0005",1,"#8a9440","Marvel Zombies / Evil Dead",{sh:"Evil Dead"}],["B-0005",10,"#c7cf6a","Marvel Zombies 1 à 8, le 5 et le 7 en double",{sh:"Marvel Zombies",nums:[1,2,3,4,5,5,6,7,7,8]}],["B-0006",5,"#151515","30 jours de nuit 1 à 5",{sh:"30 jours de nuit",st:1}]],
+ D3:[["B-0007",1,"#1a1a1a","Nocturnals",{sh:"Nocturnals"}],["B-0008",1,"#2a2a2a","Frisko Invader",{sh:"Frisko Invader"}],["B-0009",1,"#5a1a14","28 jours plus tard",{sh:"28 jours plus tard"}],["B-0010",9,["#f3ead3","#d9a54a","#c98a5a","#4a7fb0","#d4785e","#e0b0a0","#c94a3a","#7fb0a0","#d9c06a"],"Y, le dernier homme 1 à 9",{sh:"Y",st:1}],["B-0010",1,"#2f6fb0","Y 10, en anglais",{sh:"Y 10 VO"}],["B-0011",1,"#4a2b3a","Dracula",{sh:"Dracula"}],["B-0012",2,"#d9cfb0","Mortis Junior 1 et 2",{sh:"Mortis Junior",st:1}],["B-0013",1,"#3a1010","Hellboy 1 : Les germes de la destruction",{sh:"Hellboy",st:1}],["B-0013",1,"","Hellboy 2 : je ne l'ai pas",{sh:"2 ?",gap:1}],["B-0013",13,"#2b1414","Hellboy 3 à 15",{st:3}],["B-0014",3,"#22303a","Histoires bizarres 1 à 3",{sh:"Hist. bizarres",st:1}],["B-0015",2,"#1c1c1c","Hellboy en enfer 1 et 2",{sh:"En enfer",st:1}],["B-0017",1,"#3a2a1a","El Hombre Retorcido",{sh:"Hombre Retorcido"}],["B-0016",1,"#e6e6e6","Hellboy : Rencontres",{sh:"Rencontres"}],["B-0018",6,"#1d1d1d","BPRD 1 à 6",{sh:"BPRD",st:1}],["B-0018",1,"","BPRD 7 : pas sur l'étagère",{sh:"7 ?",gap:1}],["B-0018",2,"#1d1d1d","BPRD 8 et 9",{st:8}],["B-0019",1,"#1d2a2a","Abe Sapien",{sh:"Abe Sapien"}],["B-0020",1,"#1f2b38","Le Cycle des épées",{sh:"Cycle des épées"}],["B-0021",1,"#232323","Jenny Finn",{sh:"Jenny Finn"}],["B-0023",1,"#262626","L'Homme à tête de vis",{sh:"Tête de vis"}],["B-0024",1,"#8a1a1a","L'Armée maudite, le roman de Christopher Golden",{sh:"Armée maudite"}],["B-0025",2,"#1a1a1a","Tortues Ninja 1 et 2",{sh:"Tortues Ninja",st:1}],["B-0026",1,"#c9b26a","Iron Wolf",{sh:"Iron Wolf"}]],
+ D4:[["B-0027",4,"#4a4236","Zombies 1 à 4",{sh:"Zombies",st:1}],["B-0028",3,"#d8d2c4","No Zombies 1 à 3",{sh:"No Zombies",st:1}],["B-0029",1,"#e8e4da","Frankenstein",{sh:"Frankenstein"}],["B-0030",3,"#1c1c1c","Carson City 1 à 3",{sh:"Carson City",st:1}],["B-0031",2,"#222","Monkey Bizness 1 et 2",{sh:"Monkey Bizness",st:1}],["B-0166",1,"#e0603a","Orc Stain",{sh:"Orc Stain"}],["B-0033",1,"#e8e0c0","The Chill",{sh:"The Chill"}],["B-0034",1,"#222","Vendredi 13",{sh:"Vendredi 13"}],["B-0035",6,["#b8322a","#1c1c1c","#1c1c1c","#1c1c1c","#1c1c1c","#1c1c1c"],"Locke & Key 1 à 6",{sh:"Locke & Key",st:1}],["B-0035",1,"#1c1c1c","L'Âge d'or",{sh:"L'Âge d'or"}],["B-0036",1,"#1a1a1a","Sweet Tooth",{sh:"Sweet Tooth"}],["B-0048",1,"#111","Punk Rock Jesus",{sh:"Punk Rock Jesus"}],["B-0037",1,"#232323","Wanted",{sh:"Wanted"}],["B-0038",1,"#3d4a4a","Le Transperceneige",{sh:"Transperceneige"}],["B-0039",1,"#eeeeee","Tony Chu",{sh:"Tony Chu"}],["B-0040",2,"#2c4aa0","Deadman 40 et 42",{sh:"Deadman",nums:[40,42]}],["B-0041",1,"#1a1a1a","Block 109",{sh:"Block 109"}],["B-0042",1,"#1c1c1c","Bone",{sh:"Bone"}],["B-0043",1,"#2b2b3a","Chaos Team",{sh:"Chaos Team"}],["B-0044",1,"#d42a20","Silent Jenny",{sh:"Silent Jenny"}],["B-0045",1,"#c43a4a","Bertille et Bertille",{sh:"Bertille"}],["B-0046",1,"#111","La Bombe",{sh:"La Bombe"}],["B-0047",1,"#2f2f2f","La Bible infernale",{sh:"Bible infernale"}]],
+ D5:{consoles:1},
+ D6:[["B-0050",5,"#141414","Acquefacques, 5 albums",{sh:"Acquefacques"}],["B-0049",7,["#1c1c1c","#e9e4d8","#7a2a1a","#3a8ab0","#d8b83a","#c0392b","#3a6fa0"],"Blacksad 1 à 7",{sh:"Blacksad",st:1}],["B-0051",2,["#3a8ad8","#f5d23a"],"Tintin : Le Crabe aux pinces d'or, Vol 714 pour Sydney",{sh:"Tintin"}],["B-0153",1,"#e8d070","Pigalle 1950",{sh:"Pigalle 1950"}],["B-0053",1,"#efe9dc","Quelqu'un à qui parler",{sh:"Quelqu'un à qui parler"}],["B-0055",1,"#f4f4f4","Les Reflets du monde",{sh:"Reflets du monde"}],["B-0054",1,"#ececec","Lucien",{sh:"Lucien"}],["B-0151",18,["#f5d23a","#f3a0b0","#7fc8e8","#f5d23a","#8fd3a0","#f3a0b0","#7fc8e8"],"Gaston, 18 albums",{sh:"Gaston",nums:["R1","4","2","R1","","R2","3","R4","R5","","","7","8","11","12","13","","15"]}],["B-0056",1,"#1a1a1a","La Forêt",{sh:"La Forêt"}],["B-0057",12,"#f7f7f7","Soda 1 à 12",{sh:"Soda",st:1}],["B-0057",3,"#e4e4e4","Soda : le hors-série, Révélations, l'album bonus",{sh:"Soda HS"}],["B-0058",4,"#2a2a2a","Akademy 1 à 4",{sh:"Akademy",st:1}],["B-0059",2,"#2a2a2a","L'Étoile du désert 1 et 2",{sh:"Étoile du désert",st:1}],["B-0060",1,"#1a1a1a","H. H. Holmes",{sh:"H. H. Holmes"}]],
+ M2:[["B-0061",19,"#1a1a1a","The Boys 1 à 19",{sh:"The Boys",st:1}],["B-0061",1,"#2a2a2a","The Boys : Dear Becky",{sh:"Dear Becky"}],["B-0062",2,"#2a2a2a","Kick-Ass 1 et 2",{sh:"Kick-Ass",st:1}],["B-0062",1,"#c0392b","Hit-Girl",{sh:"Hit-Girl"}],["B-0063",1,"#3a1f1f","Red Team",{sh:"Red Team"}],["B-0064",1,"#2b2b38","The Ten Grand",{sh:"Ten Grand"}],["",1,"#ffffff","Doupanda, mon doudou",{toy:1}],["B-0065",10,"#2e2a24","The Goon",{sh:"The Goon",st:1}],["B-0066",1,"#222","No Hero",{sh:"No Hero"}],["B-0067",1,"#1c1c1c","Codeflesh",{sh:"Codeflesh"}],["B-0068",1,"#d9d4c4","Zone d'ombre",{sh:"Zone d'ombre"}],["B-0069",7,"#111","Sin City 1 à 7",{sh:"Sin City",st:1}]],
+ M1:{deco:'top'},
+ G1:[["",1,"","Des livres en vrac : Harry Potter, Stephen King, Le Seigneur des anneaux…",{pile:"Des livres en vrac : Harry Potter, Stephen King, Le Seigneur des anneaux…",w:40}],["B-0107",1,"#f4a8c8","L'Incroyable Histoire du sexe",{sh:"Histoire du sexe"}]],
+ G2:[["B-0168",1,"#e8d8a0","Un petit fascicule sur Bilal",{sh:"Bilal",w:1}],["B-0104",4,["#e8e4da","#cfcfcf","#1a1a1a","#1a1a1a"],"La tétralogie du Monstre : Le Sommeil du monstre, 32 décembre, Rendez-vous à Paris, Quatre ?",{sh:"Monstre",st:1}],["B-0105",3,["#1a1a1a","#1a1a1a","#e8e4d8"],"Légendes d'aujourd'hui : La Croisière des oubliés, Le Vaisseau de pierre, La Ville qui n'existait pas",{sh:"Bilal",st:1}],["B-0105",2,["#1a1a1a","#2a2a2a"],"Les Phalanges de l'Ordre noir, Hors-jeu",{}],["B-0105",2,"#1a1a1a","Mémoires d'outre-temps, Mémoires d'outre-espace",{}],["B-0105",2,["#9a9a9a","#f4f4f4"],"Nikopol : La Foire aux immortels, la Trilogie Nikopol",{}],["B-0106",6,"#d42a20","V pour Vendetta 1 à 6",{sh:"V pour Vendetta",st:1}],["B-0108",8,["#1a1a2a","#6a2a4a","#f4f4f4","#3a3a6a","#e8e4d0","#d84a2a","#2a8ab0","#6a5a7a"],"La Caste des Méta-Barons 1 à 8",{sh:"Méta-Barons",st:1}],["B-0109",6,"#1a1a1a","Universal War One 1 à 6",{sh:"UW1",st:1}],["B-0109",2,"#2a1a1a","Universal War Two 1 et 2",{sh:"UW2",st:1}],["B-0110",7,"#1a1a1a","Yiu, premières missions 1 à 7",{sh:"Yiu",st:1}],["B-0111",3,"#202020","Sanctuaire 1 à 3",{sh:"Sanctuaire",st:1}],["B-0112",8,"#1a1a1a","Les Technopères 1 à 8",{sh:"Technopères",st:1}]],
+ G3:{deco:'sw'},
+ G4:[["B-0113",2,"#1a1a1a","Les Arcanes de la Lune noire : Ghorghor Bey, Pile-ou-Face",{sh:"Arcanes",st:1}],["B-0113",14,["#d42a3a","#e84a5a","#f06a7a"],"Chroniques de la Lune noire 1 à 14",{sh:"Lune noire",st:1}],["B-0114",4,["#8a8a8a","#9a9a9a","#aaaaaa","#bababa"],"La Quête de l'oiseau du temps 1 à 4",{sh:"La Quête",st:1}],["B-0114",6,"#1f5a3a","Avant la Quête 1 à 6",{sh:"Avant la Quête",st:1}],["B-0115",4,"#1a1a1a","Elric 1 à 4",{sh:"Elric",st:1}],["B-0116",7,"#4a2a3a","Arawn 1 à 6, le 5 en double",{sh:"Arawn",nums:[1,2,3,4,5,5,6]}],["B-0116",1,"#5a3a2a","Arawn, le grand album",{sh:"Arawn"}],["B-0117",5,["#2a3a6a","#1a1a1a","#1a1a1a","#6a2a1a","#2a3a5a"],"Marlysa 1 à 5",{sh:"Marlysa",st:1}],["B-0118",9,["#6a3a1a","#4a2a4a","#2a5a3a","#4a3a6a","#5a3a7a","#3a4a8a","#3a4a8a","#4a3a7a","#2a3a6a"],"Les Forêts d'Opale 1 à 8, le 6 en double",{sh:"Forêts d'Opale",nums:[1,2,3,4,5,6,6,7,8]}],["B-0119",5,"#2a2a2a","Le Donjon de Naheulbeuk, et Les Arcanes de Naheulbeuk",{sh:"Naheulbeuk"}],["B-0120",2,["#1a1a1a","#3a1a1a"],"Merlin 1 et Lancelot 1",{sh:"Merlin"}],["B-0121",6,"#7a1a1a","Le Prince de la nuit 1 à 6",{sh:"Prince de la nuit",st:1}],["B-0122",1,"#f08a3a","Les Gnomes de Troy 3",{sh:"Gnomes de Troy",nums:[3]}]],
+ G5:{deco:'souv'},
+ G6:[["",1,"","Vieilles BD en vrac",{pile:"Vieilles BD en vrac, dont Les Schtroumpfs 4 et des Astérix",heap:"bd",w:20}],["",1,"","Vieux mensuels de BD en vrac",{pile:"Vieux mensuels de BD en vrac",heap:"revues",w:20}]],
+ G7:{deco:'orks'},
+ G8:{deco:'jeux'},
+ M3:[["B-0070",1,"#222","Batman Damned",{sh:"Damned"}],["B-0071",1,"#e8e8e8","Batman : Cri dans la nuit",{sh:"Cri dans la nuit"}],["B-0072",1,"#2a2a2a","Batman : Gotham au XIXe siècle",{sh:"Gotham XIXe"}],["B-0073",3,"#151515","Anthologies : Super-vilains, Joker, Batman",{sh:"Anthologies"}],["B-0080",1,"#1c1c1c","Prédateurs nocturnes",{sh:"Prédateurs"}],["B-0074",1,"#7a1f1f","Secrets",{sh:"Secrets"}],["B-0075",2,"#1a1a1a","The Killing Joke, deux exemplaires",{sh:"Killing Joke"}],["B-0077",1,"#f08a3a","Batman et le Moine fou",{sh:"Moine fou"}],["B-0077",3,["#e8e0d0","#dcd6c8","#cfc8b8"],"Des petits comics Batman, rangés ensemble",{sh:"Petits comics"}],["B-0162",1,"#1a1a1a","Batman Day Collector 2020",{sh:"Batman Day"}],["B-0078",1,"#222","Harvest Breed",{sh:"Harvest Breed"}],["B-0079",1,"#e8e4da","Un deuil dans la famille",{sh:"Un deuil"}],["B-0081",2,"#2a2a2a","Sombre reflet 1 et 2",{sh:"Sombre reflet",st:1}],["B-0082",1,"#f08a5a","Sanctuaire",{sh:"Sanctuaire"}],["B-0083",1,"#1d2a3a","Azrael",{sh:"Azrael"}],["B-0084",2,"#f4f4f4","Vengeance oblige : 1. L'Aube noire (n° 6), 2. Nuit blanche (n° 8)",{sh:"Vengeance oblige",nums:[6,8]}],["B-0085",1,"#f4f4f4","Happy Birthday (Super Héros n° 20)",{sh:"Happy Birthday",nums:[20]}],["B-0086",1,"#f4f4f4","Appelez-moi Jack (Super Héros n° 38)",{sh:"Appelez-moi Jack",nums:[38]}],["B-0087",4,"#1c1c1c","Dark Victory 1 à 4",{sh:"Dark Victory",st:1}],["B-0088",2,"#1c1c1c","D'ombre et de lumière 1 et 2",{sh:"Ombre et lumière",st:1}],["B-0089",5,["#1c1c1c","#1c1c1c","#f5d23a","#7a5ab8","#7a5ab8"],"Gotham Central",{sh:"Gotham Central"}],["B-0090",4,"#f0ede4","Un long Halloween 1 à 4",{sh:"Long Halloween",st:1}],["B-0091",2,"#2a6a3a","Silence 1 et 2",{sh:"Silence",st:1}],["B-0092",1,"#f4f4f4","Joker",{sh:"Joker"}],["B-0093",1,"#111","Watchmen",{sh:"Watchmen"}],["B-0094",1,"#1a1a1a","Transmetropolitan, année 5",{sh:"Transmetropolitan"}],["B-0095",4,"#111","Elektra Saga 1 à 4",{sh:"Elektra",st:1}],["B-0096",3,["#1a1a1a","#2a2a2a","#151515"],"La Ligue des gentlemen extraordinaires",{sh:"La Ligue"}],["B-0076",1,"#2a2a3a","Batman Terminal",{sh:"Terminal"}]],
+ M4:[["B-0097",1,"#3a4a6a","Portraits du Dark Knight",{sh:"Portraits"}],["B-0098",1,"#2a3a2a","Les Fous d'Arkham",{sh:"Arkham"}],["B-0099",1,"#1a1a1a","Batman !",{sh:"Batman !"}],["B-0100",4,["#4a5ab0","#c03a8a","#e8443a","#3a8ad8"],"Dark Knight 1 à 4",{sh:"Dark Knight",st:1}],["B-0100",2,["#f4f0e4","#1a1a1a"],"Dark Knight : La Relève 1 et 2",{sh:"La Relève",st:1}],["",1,"","Grosse peluche d'Oggy et les Cafards",{toy:"oggy",w:8}],["",1,"","Jenga",{toy:"jenga",w:3}],["B-0101",2,"#1a1a1a","The Dark Prince Charming 1 et 2",{sh:"Marini",st:1}],["B-0102",1,"#e8203a","Je suis leur silence",{sh:"Je suis leur silence"}],["B-0052",2,"#2a2a2a","Il faut flinguer Ramirez 1 et 2",{sh:"Ramirez",st:1}],["B-0103",1,"#111","Mutafukaz",{sh:"Mutafukaz"}]],
+ M5:[["B-0123",1,"#1a5a9a","Eva",{sh:"Eva"}],["B-0124",1,"#f4ecd8","Le Travail m'a tué",{sh:"Le travail m'a tué"}],["B-0125",1,"#cfc8d8","Ces jours qui disparaissent",{sh:"Ces jours…"}],["B-0126",1,"#ece4d0","Anaïs Nin",{sh:"Anaïs Nin"}],["B-0127",1,"#d42a20","Blanche",{sh:"Blanche"}],["B-0128",1,"#2a3a2a","La Survie de l'espèce",{sh:"Survie de l'espèce"}],["B-0129",1,"#f2c230","Economix",{sh:"Economix"}],["B-0130",1,"#24303a","Environnement toxique",{sh:"Environnement toxique"}],["B-0132",1,"#d4301e","L'Emprise",{sh:"L'Emprise"}],["B-0133",6,["#1a1a1a","#f4f0e4","#1a1a1a","#1a1a1a","#3aa0e0","#1a2a4a"],"L'Arabe du futur 1 à 6",{sh:"L'Arabe du futur",st:1}],["",1,"","Casse-tête en bois",{toy:"wood",w:9}],["B-0163",3,["#d9b25a","#1a1a1a","#1a1a1a"],"Le Petit Spirou : Trait d'humour, 1 et 2",{sh:"Petit Spirou",nums:["","1","2"]}],["B-0134",1,"#e8c8b0","Le Retour à la terre, intégrale 1",{sh:"Retour à la terre"}]],
+ M6:[["B-0135",5,["#f4f4f4","#f4f4f4","#f4f4f4","#3ab0e8","#f5e88a"],"Margaux Motin",{sh:"Margaux Motin"}],["B-0136",4,["#f4f4f4","#f4f4f4","#e85a5a","#d84a8a"],"Tu mourras moins bête 1 et 2, grand format et poche",{sh:"Tu mourras moins bête",nums:[1,2,1,2]}],["B-0131",1,"#e84a4a","La Page blanche",{sh:"Page blanche"}],["B-0137",4,["#f4c08a","#3a9ad8","#3a9ad8","#3a9ad8"],"Pénélope Bagieu",{sh:"Bagieu",nums:["","1","2","3"]}],["B-0138",2,"#8a2a3a","Demon 1 et 2",{sh:"Demon",st:1}],["B-0164",1,"#e85aa8","Fabcaro",{sh:"Fabcaro"}],["B-0165",1,"#f4eccc","Terre des hommes",{sh:"Terre des hommes"}],["B-0131",2,["#f4f4f0","#f4f0f4"],"Boulet, Notes 1 et 2",{sh:"Notes",st:1}],["B-0139",1,"#1a1a1a","Mon ami Dahmer",{sh:"Mon ami Dahmer"}],["B-0140",1,"#111","The Unwritten 1",{sh:"Unwritten"}],["B-0141",1,"#1f7ab0","Icare",{sh:"Icare"}],["B-0142",1,"#1f4a7a","Naja",{sh:"Naja"}]],
+ M7:[["",1,"","Le bazar des souvenirs : Tarek, Arsène Lupin, Agatha Christie, Tomb Raider…",{pile:"Souvenirs, pas triés : Tarek, Arsène Lupin, Agatha Christie, Tomb Raider…",w:26}],["B-0167",3,["#e8e4da","#e8e4da","#2a6a8a"],"Le Chat : tomes 1 et 2, Entre chats",{sh:"Le Chat",nums:["1","2",""]}],["B-0143",4,["#f08ac8","#a8a0e8","#6a8ad8","#8a6ac8"],"Forbidden Zone 1 à 4",{sh:"Forbidden Zone",st:1}],["B-0144",6,["#2a6ab0","#f07a5a","#f4f0e4","#4a3a6a","#c03a8a","#e8448a"],"Cosmik Roger 1 à 6",{sh:"Cosmik Roger",st:1}],["B-0145",1,"#f5d23a","Litteul Kévin",{sh:"Litteul Kévin"}],["B-0146",9,["#f08a5a","#9ad8e8","#6a1a1a","#5a9a8a","#2a5a8a","#f07a1a","#b8c8d8","#e89a9a","#f4f4f0"],"Les Bidochon 1 à 9",{sh:"Les Bidochon",st:1}],["B-0146",1,"","Bidochon 10 : pas dans la liste",{sh:"10 ?",gap:1}],["B-0146",6,["#6a3a8a","#f4f4f0","#e85a7a","#5a4a8a","#f4f4f0","#f4f4f0"],"Bidochon 11 à 16",{st:11}],["B-0146",3,"","Bidochon 17 à 19 : pas dans la liste",{st:17,gap:1}],["B-0146",1,"#f4f4f0","Bidochon 20",{nums:[20]}],["B-0147",7,["#c0304a","#f4f4f4","#f4f4f4","#f4e8d8","#e86aa8","#c8d8f0","#f4f4f4"],"Sœur Marie-Thérèse 1 à 5, Drugstore, La Guerre sainte",{sh:"Sœur Marie-Thérèse",nums:[1,2,3,4,5,"",""]}],["B-0148",1,"#f4f0e4","Meurtres fatals graves",{sh:"Meurtres fatals graves"}],["B-0149",1,"#c84a2a","Idées noires",{sh:"Idées noires"}],["B-0150",1,"#1a1a1a","Gotlib Inédits",{sh:"Gotlib inédit"}]],
+ D7:[["B-0154",16,["#e8e04a","#d6ebc0","#e9f2cf","#cfe6b8"],"Marsupilami 0 à 15",{sh:"Marsupilami",st:0}],["B-0155",3,["#3a9ad8","#f08a5a","#f3a0b0"],"Schtroumpfs 1 à 3",{sh:"Schtroumpfs",st:1}],["B-0155",1,"","Schtroumpfs 4 : rangé dans les vieilles BD du meuble gauche",{sh:"4 ?",gap:1}],["B-0155",11,["#3a9ad8","#f08a5a","#f3a0b0","#f5d23a","#7fc8e8"],"Schtroumpfs 5 à 15",{st:5}],["B-0155",1,"","Schtroumpfs 16 : pas sur l'étagère",{sh:"16 ?",gap:1}],["B-0155",5,["#f08a5a","#f5d23a","#3a9ad8"],"Schtroumpfs 17 à 21",{st:17}],["B-0155",4,["#2f7fc8","#e85a4f"],"Schtroumpferies 1 à 4",{sh:"Schtroumpferies",st:1}],["B-0155",1,"#e85a4f","Le Schtroumpf financier et La Horde du Corbeau, offert par papa",{sh:"Double album"}],["B-0156",2,["#f5d23a","#c9c3b4"],"Spirou : Le Nid des Marsupilamis, Z comme Zorglub",{sh:"Spirou"}],["B-0156",1,"#f2c94c","Astérix et le Griffon",{sh:"Astérix"}],["B-0157",5,["#f5e6c0","#e8443a","#efe0b0"],"Lucky Luke et Rantanplan",{sh:"Lucky Luke"}],["B-0158",4,"#e9dfc4","Tuniques bleues 2, 3, 8, 21",{sh:"Tuniques bleues",nums:[2,3,8,21]}],["B-0159",13,["#f08aa0","#4aa0e0","#8fd39a","#e85a8a"],"Kid Paddle 1 à 13",{sh:"Kid Paddle",st:1}],["B-0160",11,["#3a8ad8","#f0f0f0","#2a5ab0","#e85a4f"],"Game Over 1 à 11",{sh:"Game Over",st:1}],["B-0159",1,"#1a1a1a","Kid Paddle Monsters, grand album",{sh:"Monsters"}]]
+};
+const pal=['#e63226','#ffd23f','#1f5fd1','#121212','#f28c28','#2a9d8f','#ffffff','#7b3fa0','#c9c3b4','#0d3b66'];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const lum=c=>{const h=(c||'#ffffff').replace('#','');const v=parseInt(h,16);return ((v>>16)*299+((v>>8)&255)*587+(v&255)*114)/1000};
+const spineH=(j,n)=>n>1?80+Math.round(20*j/(n-1)):92;
+const colOf=(col,j)=>Array.isArray(col)?col[j%col.length]:(col||'transparent');
+const byId=id=>items.find(i=>i.id===id);
+const roomOf=code=>ROOMS.find(r=>r.m.includes(code[0]));
+const where=i=>i.loc?`${MEUBLE[i.loc[0]]}, étagère ${i.loc[1]}${NOTE[i.loc]?' ('+NOTE[i.loc]+')':''}`:'';
+function groupsFor(code){const v=R[code];if(Array.isArray(v))return v;if(v)return[];
+ return items.filter(i=>i.loc===code).map(i=>[i.id,Math.min(i.n,40),pal[(items.indexOf(i)*7)%pal.length],i.t,{sh:i.t.replace(/^(Batman|Hellboy) : /,''),st:i.n>1?1:null}])}
+
+// les consoles, une image par appareil, réparties sur toute la largeur
+// des tas dessinés, sans titres : livres debout et couchés, BD empilées, revues empilées, souvenirs
+function HEAP(kind){
+ let s=7;const rnd=()=>(s=(s*9301+49297)%233280)/233280;
+ const pal={livres:['#1c3d6e','#7a1f1f','#2f5a2f','#d8b040','#3a3a3a','#8a5a2a','#4a2a6a','#c8c0a8','#a03a2a','#1a1a1a'],
+  bd:['#d83a2a','#2a6ab8','#f0c030','#3a8a4a','#e87a2a','#6a3a8a','#f4f0e0','#2a2a2a'],
+  revues:['#f4f0e0','#e8d8b0','#d83a2a','#2a6ab8','#f0c030','#c8c8c8']}[kind]||['#888'];
+ const c=()=>pal[Math.floor(rnd()*pal.length)];
+ let b='',W=300;
+ if(kind==='livres'){
+  // des livres debout, un qui penche, une pile couchée
+  let x=4;
+  const pileAt=(px,k)=>{let y=130;for(let i=0;i<k;i++){const h=12+rnd()*6,w=64+rnd()*24;y-=h;b+=`<rect x="${px+rnd()*8}" y="${y}" width="${w}" height="${h}" fill="${c()}" stroke="#121212" stroke-width="1.5"/>`}};
+  for(let i=0;i<40;i++){const w=10+rnd()*9,h=78+rnd()*50;b+=`<rect x="${x}" y="${130-h}" width="${w}" height="${h}" fill="${c()}" stroke="#121212" stroke-width="1.5"/><path d="M${x+2} ${136-h+6}h${w-4}" stroke="#e8d8a0" stroke-width="1.5"/>`;x+=w;
+   if(i===9||i===27){b+=`<rect x="${x+4}" y="10" width="15" height="120" fill="${c()}" stroke="#121212" stroke-width="1.5" transform="rotate(-18 ${x+4} 130)"/>`;x+=40}
+   if(i===18){pileAt(x+6,6);x+=104}}
+  pileAt(x+6,5);W=x+100;
+ }else if(kind==='souvenirs'){
+  b=`<rect x="6" y="66" width="46" height="64" fill="#8a5a2a" stroke="#121212" stroke-width="2"/><rect x="12" y="72" width="34" height="46" fill="#cfe0e8" stroke="#121212"/><circle cx="29" cy="90" r="7" fill="#e8c8a8"/><path d="M18 118 q11-16 22 0" fill="#5a7a9a"/>
+<rect x="62" y="104" width="44" height="26" rx="3" fill="#b8884a" stroke="#121212" stroke-width="2"/><path d="M62 112 h44" stroke="#121212"/>
+<path d="M120 130 v-26 q10-14 20 0 v26 z" fill="#d8d0c0" stroke="#121212" stroke-width="2"/><circle cx="130" cy="96" r="9" fill="#e85a3a" stroke="#121212" stroke-width="2"/>`;W=150;
+ }else{
+  // un tas en vrac : chaque album un peu décalé et tourné
+  const rev=kind==='revues';
+  let y=130;
+  for(let i=0;i<(rev?22:13);i++){const h=rev?4.5+rnd()*1.5:7.5+rnd()*2,w=rev?160+rnd()*14:150+rnd()*18,x=4+rnd()*12,a=(rnd()-.5)*(rev?6:8);y-=h;
+   b+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c()}" stroke="#121212" stroke-width="1.2" transform="rotate(${a.toFixed(1)} ${x+w/2} ${y+h/2})"/>`}
+  W=184;
+ }
+ return `<svg viewBox="0 0 ${W} 130" preserveAspectRatio="xMidYMax meet">${b}</svg>`;
+}
+const dev=(vb,label,body)=>`<svg class="dev" viewBox="${vb}" role="img" aria-label="${label}"><g font-family="Archivo,sans-serif" font-weight="700" font-size="13">${body}</g></svg>`;
+const CONSOLES=[
+ dev("0 26 92 126","Trois jeux Nintendo DS",`<rect x="8" y="34" width="24" height="116" fill="#f4f4f4" stroke="#121212" stroke-width="2"/><rect x="34" y="34" width="24" height="116" fill="#f4f4f4" stroke="#121212" stroke-width="2"/><rect x="60" y="34" width="24" height="116" fill="#f4f4f4" stroke="#121212" stroke-width="2"/><text x="20" y="142" transform="rotate(-90 20 142)" dy="4" fill="#121212">Nintendo DS</text><text x="46" y="142" transform="rotate(-90 46 142)" dy="4" fill="#121212">Nintendo DS</text><text x="72" y="142" transform="rotate(-90 72 142)" dy="4" fill="#121212">Nintendo DS</text>`),
+ dev("100 40 160 112","Mega Drive avec Sonic",`<rect x="120" y="58" width="56" height="40" fill="#3b6fd0" stroke="#121212" stroke-width="2"/><circle cx="148" cy="78" r="12" fill="#1f4fb0"/><circle cx="144" cy="75" r="3.5" fill="#fff"/><circle cx="152" cy="75" r="3.5" fill="#fff"/><rect x="104" y="96" width="150" height="54" rx="8" fill="#1a1a1a" stroke="#121212" stroke-width="2"/><text x="116" y="128" fill="#e63226" font-size="15">16-BIT</text><rect x="186" y="132" width="22" height="8" rx="2" fill="#3a3a3a"/><rect x="214" y="132" width="22" height="8" rx="2" fill="#3a3a3a"/><text x="186" y="88" fill="#121212">Mega Drive</text>`),
+ dev("276 24 140 128","Game Boy et la cartouche Pokémon Rouge",`<rect x="282" y="46" width="66" height="104" rx="8" fill="#c9c6bd" stroke="#121212" stroke-width="2"/><rect x="292" y="56" width="46" height="38" fill="#8fae3a" stroke="#4a4a4a" stroke-width="3"/><path d="M296 116 h16 M304 108 v16" stroke="#222" stroke-width="5"/><circle cx="330" cy="114" r="6" fill="#a3245a"/><circle cx="318" cy="122" r="6" fill="#a3245a"/><text x="284" y="38" fill="#121212">Game Boy</text><path d="M360 96 h46 v54 h-46 z" fill="#c8102e" stroke="#121212" stroke-width="2"/><rect x="365" y="104" width="36" height="28" rx="2" fill="#ffd23f" stroke="#121212" stroke-width="1.5"/><circle cx="383" cy="118" r="9" fill="#fff" stroke="#121212" stroke-width="1.5"/><path d="M374 118 h18" stroke="#121212" stroke-width="1.5"/><path d="M374 118 a9 9 0 0 1 18 0 z" fill="#e63226" stroke="#121212" stroke-width="1.5"/><circle cx="383" cy="118" r="2.6" fill="#fff" stroke="#121212" stroke-width="1.2"/><text x="383" y="145" text-anchor="middle" fill="#fff" font-size="9">ROUGE</text>`),
+ dev("380 22 250 130","Super Nintendo avec Super Mario World",`<rect x="456" y="42" width="104" height="44" rx="4" fill="#9e9a93" stroke="#121212" stroke-width="2"/><rect x="468" y="48" width="80" height="30" rx="2" fill="#3a8ad8"/><text x="508" y="67" text-anchor="middle" fill="#fff" font-size="12">MARIO WORLD</text><path d="M384 150 v-40 q0 -22 22 -22 h196 q22 0 22 22 v40 z" fill="#cfcbc3" stroke="#121212" stroke-width="2"/><rect x="446" y="84" width="124" height="10" rx="3" fill="#8a8680"/><rect x="402" y="104" width="26" height="12" rx="3" fill="#7b5ab8"/><rect x="590" y="104" width="26" height="12" rx="3" fill="#7b5ab8"/><rect x="408" y="132" width="34" height="10" rx="3" fill="#8a8680"/><rect x="452" y="132" width="34" height="10" rx="3" fill="#8a8680"/><text x="384" y="36" fill="#121212">Super Nintendo</text>`),
+ dev("662 14 102 138","PSP et trois jeux",`<rect x="672" y="64" width="28" height="86" fill="#1f4f8a" stroke="#121212" stroke-width="2"/><rect x="702" y="64" width="28" height="86" fill="#1f4f8a" stroke="#121212" stroke-width="2"/><rect x="732" y="64" width="28" height="86" fill="#1f4f8a" stroke="#121212" stroke-width="2"/><text x="686" y="142" transform="rotate(-90 686 142)" dy="4" fill="#fff">PSP</text><text x="716" y="142" transform="rotate(-90 716 142)" dy="4" fill="#fff">PSP</text><text x="746" y="142" transform="rotate(-90 746 142)" dy="4" fill="#fff">PSP</text><rect x="668" y="34" width="92" height="28" rx="14" fill="#1a1a1a" stroke="#121212" stroke-width="2"/><rect x="694" y="38" width="40" height="20" rx="2" fill="#4a6aa0"/><path d="M678 48 h8 M682 44 v8" stroke="#888" stroke-width="2.5"/><circle cx="745" cy="44" r="2.5" fill="#888"/><circle cx="751" cy="49" r="2.5" fill="#888"/><circle cx="745" cy="54" r="2.5" fill="#888"/><circle cx="739" cy="49" r="2.5" fill="#888"/><text x="668" y="28" fill="#121212">PSP</text>`)
+].join('');
+
+const PANDA=`<svg viewBox="0 0 60 72" role="img" aria-label="Doupanda, le doudou"><ellipse cx="30" cy="52" rx="20" ry="18" fill="#fff" stroke="#121212" stroke-width="2"/><ellipse cx="13" cy="52" rx="6" ry="10" fill="#1a1a1a"/><ellipse cx="47" cy="52" rx="6" ry="10" fill="#1a1a1a"/><ellipse cx="20" cy="68" rx="7" ry="4" fill="#1a1a1a"/><ellipse cx="40" cy="68" rx="7" ry="4" fill="#1a1a1a"/><circle cx="16" cy="12" r="6" fill="#1a1a1a"/><circle cx="44" cy="12" r="6" fill="#1a1a1a"/><circle cx="30" cy="24" r="15" fill="#fff" stroke="#121212" stroke-width="2"/><ellipse cx="24" cy="23" rx="4" ry="5" fill="#1a1a1a"/><ellipse cx="36" cy="23" rx="4" ry="5" fill="#1a1a1a"/><circle cx="24.5" cy="22" r="1.4" fill="#fff"/><circle cx="35.5" cy="22" r="1.4" fill="#fff"/><ellipse cx="30" cy="30" rx="2.6" ry="1.8" fill="#1a1a1a"/></svg>`;
+// la déco : la peluche Oggy, le Jenga, un Lego, le casse-tête en bois, et le haut du meuble milieu
+const DECO={
+ oggy:`<svg viewBox="0 0 70 100"><rect x="2" y="8" width="66" height="90" fill="#f5d23a" stroke="#121212" stroke-width="2"/><text x="35" y="22" text-anchor="middle" font:bold font-family="Bangers,Impact" font-size="13" fill="#e63226">OGGY</text><ellipse cx="35" cy="72" rx="20" ry="22" fill="#5ac8e0" stroke="#121212" stroke-width="1.5"/><ellipse cx="35" cy="78" rx="11" ry="12" fill="#cfcfcf"/><ellipse cx="35" cy="44" rx="17" ry="13" fill="#5ac8e0" stroke="#121212" stroke-width="1.5"/><ellipse cx="35" cy="48" rx="9" ry="5" fill="#7a2a8a"/><ellipse cx="38" cy="51" rx="4" ry="3" fill="#e88ac8"/><ellipse cx="35" cy="30" rx="6" ry="7" fill="#e63226" stroke="#121212" stroke-width="1.5"/><circle cx="27" cy="40" r="2" fill="#121212"/><circle cx="43" cy="40" r="2" fill="#121212"/><ellipse cx="17" cy="88" rx="7" ry="5" fill="#f4f4f4" stroke="#121212"/><ellipse cx="53" cy="88" rx="7" ry="5" fill="#f4f4f4" stroke="#121212"/></svg>`,
+ jenga:`<svg viewBox="0 0 40 100">${[0,1,2,3,4,5].map(i=>`<rect x="${i%2?4:2}" y="${92-i*9}" width="34" height="8" fill="#e8d2a6" stroke="#8a6a3a" stroke-width="1"/>`).join('')}<text x="20" y="98" text-anchor="middle" font-size="5" fill="#8a6a3a">Jenga</text></svg>`,
+ lego:`<svg viewBox="0 0 30 100"><rect x="4" y="74" width="22" height="24" rx="2" fill="#eceae4" stroke="#121212"/><rect x="8" y="58" width="14" height="16" fill="#d8d6d0" stroke="#121212"/><circle cx="11" cy="56" r="2.5" fill="#eceae4" stroke="#121212"/><circle cx="19" cy="56" r="2.5" fill="#eceae4" stroke="#121212"/><rect x="12" y="64" width="6" height="4" fill="#7ad0e8"/></svg>`,
+ wood:`<svg viewBox="0 0 120 100"><path d="M4 98 L18 62 H112 L118 98 Z" fill="#2a2a2a" stroke="#c8641e" stroke-width="2"/><ellipse cx="62" cy="80" rx="40" ry="12" fill="none" stroke="#c8641e" stroke-width="1.5"/><rect x="22" y="70" width="22" height="12" rx="2" fill="#e8c890" stroke="#8a6a3a"/><rect x="48" y="62" width="12" height="20" rx="2" fill="#a8401e" stroke="#5a2a10"/><rect x="66" y="72" width="26" height="11" rx="3" fill="#e8c890" stroke="#8a6a3a"/><rect x="40" y="52" width="30" height="10" rx="3" fill="#b8501e" stroke="#5a2a10"/><rect x="80" y="54" width="22" height="10" rx="3" fill="#a8401e" stroke="#5a2a10"/><rect x="28" y="56" width="10" height="12" rx="2" fill="#e8c890" stroke="#8a6a3a"/></svg>`
+};
+const TOP=[
+ dev("0 0 90 130","Livres : L'album de ma jeunesse 80-90, Film Posters of the 90s, Le Seigneur des anneaux, le making-of",`<rect x="4" y="34" width="22" height="96" fill="#c8a8e8" stroke="#121212" stroke-width="1.5"/><rect x="28" y="16" width="26" height="114" fill="#1a1a1a" stroke="#121212" stroke-width="1.5"/><rect x="56" y="10" width="30" height="120" fill="#2a2a3a" stroke="#121212" stroke-width="1.5"/><text x="18" y="124" transform="rotate(-90 18 124)" font-size="10" fill="#121212">80-90 ma jeunesse</text><text x="44" y="124" transform="rotate(-90 44 124)" font-size="10" fill="#fff">Film Posters 90s</text><text x="74" y="124" transform="rotate(-90 74 124)" font-size="10" fill="#fff">Lord of the Rings</text>`),
+ dev("0 0 70 130","Jack, de Tim Burton",`<rect x="6" y="62" width="58" height="68" rx="6" fill="#1a1a1a" stroke="#121212" stroke-width="2"/><ellipse cx="35" cy="94" rx="17" ry="15" fill="#e8e4da"/><path d="M26 90 q4 -5 8 0 M36 90 q4 -5 8 0" stroke="#121212" stroke-width="2.4" fill="none"/><path d="M24 101 q11 9 22 0" stroke="#121212" stroke-width="1.6" fill="none"/>`),
+ dev("0 0 64 130","Gobelet Jurassic Park de chez McDonald's",`<path d="M6 30 H58 L52 130 H12 Z" fill="#f4f4f0" stroke="#121212" stroke-width="2"/><rect x="4" y="24" width="56" height="8" rx="2" fill="#e8e4da" stroke="#121212"/><circle cx="32" cy="92" r="15" fill="#c8201e" stroke="#121212" stroke-width="1.5"/><path d="M24 92 q8 -12 16 0 q-8 6 -16 0" fill="#121212"/><text x="32" y="118" text-anchor="middle" font-size="7" fill="#c8201e">JURASSIC</text>`),
+ dev("0 0 170 130","Enceinte Pioneer et la boîte Simpsons",`<rect x="2" y="70" width="166" height="60" fill="#1a1a1a" stroke="#121212" stroke-width="2"/><text x="85" y="122" text-anchor="middle" font-size="9" fill="#ccc">Pioneer</text><rect x="58" y="4" width="54" height="66" rx="6" fill="#c8ccd0" stroke="#121212" stroke-width="2"/><rect x="66" y="12" width="38" height="12" fill="#fff" stroke="#121212"/><text x="85" y="21" text-anchor="middle" font-size="8" fill="#121212">Simpsons</text><path d="M74 66 v-26 l4 -6 l4 6 l4 -6 l4 6 l4 -6 v32 z" fill="#ffd90f" stroke="#121212" stroke-width="1.2"/><circle cx="82" cy="46" r="3" fill="#fff" stroke="#121212"/><circle cx="89" cy="46" r="3" fill="#fff" stroke="#121212"/>`),
+ dev("0 0 120 130","Bouteilles : Pacharán, Coca-Cola, Coca en arabe",`<path d="M8 130 V54 q0 -12 10 -16 V6 h10 v32 q10 4 10 16 V130 Z" fill="#2a7a3a" stroke="#121212" stroke-width="2"/><rect x="11" y="72" width="24" height="30" fill="#f4ecd0"/><path d="M48 130 V88 q0 -8 6 -12 V58 h8 v18 q6 4 6 12 V130 Z" fill="#3a1a14" stroke="#121212" stroke-width="2"/><rect x="50" y="96" width="16" height="12" fill="#e63226"/><path d="M80 130 V74 q0 -10 8 -14 V44 h10 v16 q8 4 8 14 V130 Z" fill="#e8f0f0" fill-opacity=".7" stroke="#121212" stroke-width="2"/><rect x="82" y="84" width="22" height="16" fill="#e63226"/>`),
+ dev("0 0 110 130","Un gobelet à paille Jurassic Park avec une tête de dinosaure, et une bière Duff",`<rect x="14" y="70" width="40" height="60" fill="#2a4a3a" stroke="#121212" stroke-width="2"/><circle cx="34" cy="40" r="28" fill="#3a8a8a" stroke="#121212" stroke-width="2"/><circle cx="34" cy="44" r="10" fill="#5a7a2a" stroke="#121212"/><circle cx="31" cy="41" r="2" fill="#f5d23a"/><path d="M66 130 V70 q0 -12 10 -16 V30 h12 v24 q10 4 10 16 V130 Z" fill="#7a2a10" stroke="#121212" stroke-width="2"/><rect x="66" y="80" width="32" height="34" fill="#e63226" stroke="#121212"/><text x="82" y="102" text-anchor="middle" font-family="Bangers,Impact" font-size="13" fill="#fff">Duff</text>`)
+].join('');
+// la déco du meuble gauche
+const SHELFDECO={
+ top:TOP,
+ sw:[
+  dev("0 0 150 140","Le Faucon Millenium, vu de dessus",`<g transform="rotate(-32 70 72)" stroke="#2a2a2a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="#e8e4dc">
+<path d="M84 36 L136 36 L140 42 L140 64 L112 64 L112 76 L140 76 L140 98 L136 104 L84 104 Z"/>
+<circle cx="64" cy="70" r="52"/>
+<circle cx="64" cy="70" r="36" fill="none"/>
+<path d="M64 70 L18 46 M64 70 L14 82 M64 70 L36 116 M64 70 L74 121 M64 70 L46 20 M64 70 L96 112" fill="none"/>
+<path d="M84 36 L136 36 L140 42 L140 64 L112 64 L112 76 L140 76 L140 98 L136 104 L84 104" fill="#e8e4dc"/>
+<path d="M64 70 L140 52 M64 70 L140 88" fill="none"/>
+<circle cx="122" cy="48" r="4" fill="#2a2a2a" stroke="none"/><circle cx="122" cy="92" r="4" fill="#2a2a2a" stroke="none"/>
+<path d="M92 108 L114 116 L122 128 L104 130 L88 118 Z"/>
+<circle cx="64" cy="70" r="12"/><circle cx="64" cy="70" r="4" fill="#2a2a2a" stroke="none"/>
+<circle cx="30" cy="88" r="6" fill="none"/><circle cx="22" cy="102" r="5" fill="none"/>
+</g>`),
+  dev("0 0 90 130","Un chasseur TIE",`<path d="M6 10 l16 -6 v122 l-16 -6 z" fill="#5a5a5a" stroke="#121212" stroke-width="2"/><path d="M84 10 l-16 -6 v122 l16 -6 z" fill="#5a5a5a" stroke="#121212" stroke-width="2"/><rect x="22" y="60" width="46" height="6" fill="#7a7a7a"/><circle cx="45" cy="63" r="15" fill="#8a8a8a" stroke="#121212" stroke-width="2"/><circle cx="45" cy="63" r="7" fill="#2a2a2a"/>`),
+  dev("0 0 70 130","Des figurines Star Wars",`${[8,20,32,44,56].map((x,i)=>`<rect x="${x}" y="${104-(i%2)*4}" width="6" height="${22+(i%2)*4}" rx="2" fill="${['#1a1a1a','#f4f4f4','#6a4a2a','#3a3a3a','#e8e0c8'][i]}" stroke="#121212"/><circle cx="${x+3}" cy="${100-(i%2)*4}" r="4" fill="#e8c8a8" stroke="#121212"/>`).join('')}`),
+  dev("56 30 80 100","Le canard, qui est important",`<ellipse cx="88" cy="102" rx="22" ry="24" fill="#f5e6a0" stroke="#121212" stroke-width="2"/><circle cx="88" cy="66" r="16" fill="#f5e6a0" stroke="#121212" stroke-width="2"/><path d="M96 66 h16 l-4 6 h-12 z" fill="#f08a1a" stroke="#121212"/><circle cx="92" cy="62" r="2" fill="#121212"/>`),
+  dev("0 0 90 130","Une boîte de munitions et des douilles",`<rect x="4" y="76" width="62" height="54" fill="#3a3326" stroke="#121212" stroke-width="2"/><text x="35" y="96" text-anchor="middle" font-size="9" fill="#d8b85a">S&amp;B</text><path d="M20 108 h22 l6 6 l-6 6 h-22 z" fill="#c8a040" stroke="#121212"/>${[70,77,84].map(x=>`<rect x="${x}" y="112" width="5" height="18" fill="#c8a040" stroke="#121212" stroke-width=".8"/>`).join('')}`)
+ ].join(''),
+ souv:[
+  dev("0 0 150 130","Des boîtes et des petits jeux en bois",`<rect x="6" y="84" width="134" height="46" fill="#c8945a" stroke="#121212" stroke-width="2"/><rect x="24" y="46" width="86" height="38" fill="#b86a1e" stroke="#121212" stroke-width="2"/><rect x="62" y="58" width="8" height="8" fill="#d8b85a"/>`),
+  dev("0 0 60 130","Des tampons en bois",`<rect x="8" y="108" width="20" height="22" fill="#e8c890" stroke="#121212"/><circle cx="18" cy="100" r="9" fill="#e8c890" stroke="#121212"/><rect x="34" y="112" width="20" height="18" fill="#a88a5a" stroke="#121212"/>`),
+  dev("0 0 110 130","Un iPhone et un Pixel",`<rect x="6" y="22" width="46" height="106" rx="9" fill="#1a1a1a" stroke="#121212" stroke-width="2"/><rect x="10" y="36" width="38" height="76" rx="2" fill="#3a6ab8"/>${[0,1,2,3].map(r=>[0,1,2].map(c=>`<rect x="${14+c*11}" y="${42+r*14}" width="8" height="8" rx="2" fill="${['#f5d23a','#5ac85a','#e85a4f','#f4f4f4'][(r+c)%4]}"/>`).join('')).join('')}<circle cx="29" cy="120" r="4" fill="none" stroke="#5a5a5a" stroke-width="1.5"/><rect x="60" y="14" width="44" height="114" rx="8" fill="#e8e8ec" stroke="#121212" stroke-width="2"/><rect x="64" y="22" width="36" height="98" rx="4" fill="#1a1a1a"/><rect x="66" y="26" width="32" height="10" rx="5" fill="#2a2a2a"/><text x="82" y="78" text-anchor="middle" font-size="16" font-weight="800" fill="#4285f4">G</text>`),
+  dev("0 0 90 130","La médaille de papi, une croix de guerre",`<rect x="4" y="18" width="82" height="112" rx="5" fill="#6a1418" stroke="#121212" stroke-width="2"/><rect x="10" y="24" width="70" height="100" rx="3" fill="#8a1c22"/><g>${[0,1,2,3,4,5,6].map(i=>`<rect x="${27+i*5}" y="30" width="5" height="30" fill="${i%2?'#c8202a':'#2a6a3a'}"/>`).join('')}</g><rect x="27" y="58" width="35" height="4" fill="#b8902a"/><g transform="translate(45 88)"><path d="M-6 -22 h12 l-2 16 l16 -2 v12 l-16 -2 l2 16 h-12 l2 -16 l-16 2 v-12 l16 2 z" fill="#b8862a" stroke="#5a3a10" stroke-width="1.5"/><path d="M-14 -14 l28 28 M14 -14 l-28 28" stroke="#7a5a1a" stroke-width="2.5"/><circle r="7" fill="#c89a3a" stroke="#5a3a10" stroke-width="1.5"/></g>`),
+  dev("0 0 110 130","Une pipe",`<path d="M4 98 q30 -4 56 -2 l6 6 q-30 4 -60 2 z" fill="#2a1a10" stroke="#121212" stroke-width="1.5"/><path d="M58 92 q0 -28 6 -36 h34 q6 8 6 36 q0 24 -23 24 q-23 0 -23 -24 z" fill="#8a4a1e" stroke="#121212" stroke-width="2"/><ellipse cx="81" cy="57" rx="17" ry="5" fill="#3a2010" stroke="#121212" stroke-width="1.5"/><path d="M66 70 q4 20 10 34" stroke="#a8622a" stroke-width="2" fill="none"/>`)
+ ].join(''),
+ orks:dev("0 0 1000 130","Mes orques Warhammer",[...Array(30)].map((_,i)=>{const x=14+i*33+(i%3)*4,y=96-(i%2)*14;return i%5===2?`<rect x="${x-10}" y="${y+4}" width="34" height="20" rx="3" fill="#b8202a" stroke="#121212"/><circle cx="${x-2}" cy="${y+26}" r="5" fill="#1a1a1a"/><circle cx="${x+16}" cy="${y+26}" r="5" fill="#1a1a1a"/>`:`<rect x="${x}" y="${y+10}" width="14" height="20" rx="3" fill="#5a3a2a" stroke="#121212"/><circle cx="${x+7}" cy="${y+6}" r="7" fill="#3a8a3a" stroke="#121212"/><rect x="${x-2}" y="${y+30}" width="18" height="4" fill="#2a2a2a"/>`}).join('')),
+ jeux:[
+  dev("0 0 130 130","L'ordinateur, le cube noir",`<rect x="3" y="3" width="124" height="126" rx="4" fill="#1a1a1a" stroke="#121212" stroke-width="2"/><rect x="12" y="12" width="106" height="106" rx="2" fill="none" stroke="#2e2e2e" stroke-width="2"/><rect x="56" y="116" width="18" height="5" fill="#3a8ad8"/>`),
+  dev("0 0 200 130","Les livres de règles : Codex Orks, Warhammer, Manuel des monstres, Guide du maître",`<rect x="4" y="108" width="192" height="22" fill="#1f3a6a" stroke="#121212" stroke-width="2"/><rect x="4" y="88" width="192" height="20" fill="#2a4a8a" stroke="#121212" stroke-width="2"/><rect x="8" y="66" width="184" height="22" fill="#c86a1e" stroke="#121212" stroke-width="2"/><rect x="6" y="46" width="188" height="20" fill="#2a5a7a" stroke="#121212" stroke-width="2"/><rect x="10" y="26" width="180" height="20" fill="#3a3a2a" stroke="#121212" stroke-width="2"/><text x="100" y="82" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">WARHAMMER</text><text x="100" y="61" text-anchor="middle" font-size="12" fill="#fff">Manuel des monstres</text><text x="100" y="102" text-anchor="middle" font-size="12" fill="#fff">Guide du maître</text><text x="100" y="41" text-anchor="middle" font-size="12" fill="#e8d8a8">Codex Orks</text><rect x="30" y="2" width="70" height="24" rx="4" fill="#e8eef0" fill-opacity=".8" stroke="#121212"/><rect x="108" y="6" width="60" height="20" rx="3" fill="#f4f4f4" stroke="#121212"/>`),
+  dev("0 0 120 130","Des boîtes en plastique pleines de figurines",`<rect x="6" y="20" width="108" height="56" rx="6" fill="#e8eef0" fill-opacity=".85" stroke="#121212" stroke-width="2"/>${[20,34,48,62,76,90].map((x,i)=>`<circle cx="${x}" cy="${56-(i%2)*10}" r="5" fill="#3a8a3a"/>`).join('')}<rect x="10" y="80" width="100" height="50" rx="6" fill="#f4f4f4" fill-opacity=".9" stroke="#121212" stroke-width="2"/>`),
+  dev("0 0 150 130","Des jeux de cartes",`<rect x="4" y="44" width="30" height="86" fill="#2a7ac8" stroke="#121212" stroke-width="2"/><rect x="36" y="30" width="44" height="100" fill="#1a3a8a" stroke="#121212" stroke-width="2"/><text x="58" y="80" text-anchor="middle" font-size="10" fill="#fff">Bicycle</text><rect x="82" y="54" width="30" height="76" fill="#f4c03a" stroke="#121212" stroke-width="2"/><rect x="114" y="40" width="32" height="90" fill="#2a4a9a" stroke="#121212" stroke-width="2"/><text x="130" y="72" text-anchor="middle" font-size="8" fill="#fff">12 decks</text>`)
+ ].join('')
+};
+const sOf=(r,m)=>typeof r.s==='object'?r.s[m]:r.s;
+// ---- état ----
+const big=matchMedia('(min-width: 960px)');
+let room='bureau', meuble='D', selK='', hits=null;
+try{const s=JSON.parse(localStorage.getItem('mesbd-vue')||'{}');if(ROOMS.some(r=>r.k===s.room)){room=s.room;meuble=s.meuble||meuble}}catch(e){}
+const remember=()=>{try{localStorage.setItem('mesbd-vue',JSON.stringify({room,meuble}))}catch(e){}};
+const curRoom=()=>ROOMS.find(r=>r.k===room);
+
+// ---- dessin d'une étagère ----
+function shelfHTML(code,key){
+ const v=R[code];
+ if(v&&v.games)return v.games.map(([t,c,s])=>`<span class="box" style="background:${c};color:${lum(c)>150?'#121212':'#fff'}"><b>${esc(s)}</b><span>${esc(t)}</span></span>`).join('');
+ if(v&&v.consoles)return CONSOLES;
+ if(v&&v.deco)return SHELFDECO[v.deco]||'';
+ const gs=groupsFor(code);
+ if(!gs.length)return '';
+ return gs.map((g,k)=>{
+  const [id,n,col,lab,o={}]=g;
+  if(o.pile)return `<span class="heap" style="flex:${o.w||10} 1 0" title="${esc(o.pile)}" role="img" aria-label="${esc(o.pile)}">${key==='z'&&!o.heap?HEAP('livres').replace('xMidYMax meet','xMinYMax slice'):HEAP(o.heap||'livres')}</span>`;
+  if(o.toy)return `<span class="grp toy" style="flex:${o.w||3} 1 0" title="${esc(lab)}" role="img" aria-label="${esc(lab)}">${DECO[o.toy]||PANDA}</span>`;
+  // dans le zoom, une grosse série se résume : les deux premiers, des points, le dernier
+  const idx=key==='z'&&n>5?[0,1,-1,n-1]:Array.from({length:n},(_,j)=>j);
+  const sp=idx.map(j=>{
+   if(j<0){const c=colOf(col,2);return `<i class="dots" style="height:${spineH(n-2,n)}%;background:${c};color:${lum(c)>150?'#121212':'#fff'}" title="${n-3} autres"><b>···</b></i>`}
+   const c=o.gap?'':colOf(col,j);
+   const num=o.nums?o.nums[j]:(o.st!=null?o.st+j:'');
+   const title=j===0?(o.sh||''):'';
+   return `<i style="height:${o.gap?92:spineH(j,n)}%;background:${c||'transparent'};color:${lum(c)>150?'#121212':'#fff'}"><em>${esc(title)}</em>${num!==''&&num!=null?`<b>${esc(num)}</b>`:''}</i>`}).join('');
+  return `<button class="grp${o.gap?' gap':''}${selK&&selK===id?' on':''}${hits&&hits.has(id)?' hit':''}" style="flex:${n} 1 0" data-c="${code}" data-k="${k}" data-id="${esc(id)}" title="${esc(lab)}" aria-label="${esc(lab)}">${sp}</button>`;
+ }).join('');
+}
+// le nom des séries sous l'étagère, une barre de la couleur de la série
+function labHTML(code,zm){
+ const out=[];
+ for(const [id,n,col,lab,o={}] of groupsFor(code)){
+  const last=out[out.length-1];
+  const deco=o.toy||o.pile;
+  const w=deco?(zm?(o.pile?6.5:2):1):(zm&&n>5?4:n), f=deco?(o.w||3):n;
+  if(last&&id&&last.id===id){last.n+=n;last.w+=w;last.f+=f}
+  else out.push({id,n,w,f,col:deco?'transparent':o.gap?'#e63226':colOf(col,0),t:deco?'':(byId(id)||{}).t||lab});
+ }
+ return out.map(s=>`<span style="${zm?`width:${s.w*31-1}px;`:`flex:${s.f} 1 0;`}border-top-color:${s.col}" title="${esc(s.t)}">${(zm?s.n>=2:s.n>=3)?esc(s.t):''}</span>`).join('');
+}
+function shelfLabel(code){const r=roomOf(code);return (r&&r.lab&&r.lab[code])||''}
+
+// ---- pièces ----
+function drawRooms(){
+ document.getElementById('rooms').innerHTML=ROOMS.map(r=>{
+  const n=items.filter(i=>i.loc&&r.m.includes(i.loc[0])).reduce((s,i)=>s+i.n,0);
+  return `<button data-room="${r.k}" aria-pressed="${r.k===room}">${esc(r.n)}<span>${n||''}</span></button>`}).join('');
+}
+document.getElementById('rooms').addEventListener('click',e=>{const b=e.target.closest('[data-room]');if(!b)return;room=b.dataset.room;panel.hidden=true;document.body.appendChild(panel);zoom.hidden=true;const r=curRoom();if(r.m.length&&!r.m.includes(meuble))meuble=r.m[r.m.length-1];selK='';remember();drawAll()});
+
+// ---- minicarte ----
+function drawMini(){
+ const r=curRoom(), mini=document.getElementById('mini');
+ mini.style.setProperty('--cols',Math.max(1,r.m.length));
+ if(!r.m.length){mini.innerHTML=`<p class="empty">Rien ici pour l'instant. Dictez ces BD à Lorisse, avec l'étagère où elles sont rangées.</p>`;return}
+ mini.innerHTML=r.m.map(m=>`<div class="meuble${big.matches&&m===meuble?' sel':''}"><button class="mn" data-m="${m}">${esc(MEUBLE[m])}</button>`+Array.from({length:sOf(r,m)},(_,x)=>{
+  const code=m+(x+1), v=R[code];
+  if(v&&(v.games||v.consoles||v.deco))return `<button class="et" data-loc="${code}"><span class="el" style="color:#777;font-style:italic">${v.games?'Jeux PC':v.consoles?'Consoles':'Déco'}</span></button>`;
+  const gs=groupsFor(code);
+  if(!gs.length)return `<div class="et other"><span>${esc(OTHER[code]||'')}</span></div>`;
+  const sp=gs.map(([id,n,col,,o={}])=>o.pile?`<span class="heap" style="flex:${o.w||10} 1 0">${HEAP(o.heap||'livres')}</span>`:Array.from({length:n},(_,j)=>`<i class="${o.gap?'gp ':''}${hits&&hits.has(id)?'hit':''}" style="height:${o.gap?92:spineH(j,n)}%;background:${o.gap?'transparent':colOf(col,j)}"></i>`).join('')).join('');
+  const nb=gs.filter(g=>g[0]&&!(g[4]||{}).gap).reduce((s,g)=>s+g[1],0);
+  return `<button class="et" data-loc="${code}" aria-label="${esc(MEUBLE[m])}, étagère ${x+1}, ${nb} albums"><span class="sps">${sp}</span><span class="el">${esc(shelfLabel(code)||'Ét. '+(x+1))} · ${nb}</span></button>`;
+ }).join('')+'</div>').join('');
+}
+document.getElementById('mini').addEventListener('click',e=>{
+ const mb=e.target.closest('[data-m]');
+ if(mb){if(big.matches){meuble=mb.dataset.m;remember();drawMini();drawBig()}return}
+ const b=e.target.closest('.et[data-loc]');if(!b)return;
+ const code=b.dataset.loc;
+ if(big.matches){meuble=code[0];remember();drawMini();drawBig();const l=document.getElementById('lv-'+code);if(l){l.scrollIntoView({block:'center'});l.classList.remove('flash');void l.offsetWidth;l.classList.add('flash')}}
+ else{selK='';panel.hidden=true;openZoom(code)}
+});
+
+// ---- grand meuble (ordinateur) ----
+function drawBig(){
+ const r=curRoom(), el=document.getElementById('big');
+ if(panel.parentElement===el)document.body.appendChild(panel);
+ if(!r.m.length){el.innerHTML='';return}
+ if(!r.m.includes(meuble))meuble=r.m[0];
+ const i=r.m.indexOf(meuble);
+ el.style.setProperty('--n',sOf(r,meuble));
+ el.innerHTML=`<div class="bh"><h2>${esc(MEUBLE[meuble])}</h2><div class="nav"><button data-nav="-1" ${i<=0?'disabled':''} aria-label="Meuble précédent">◀</button><button data-nav="1" ${i>=r.m.length-1?'disabled':''} aria-label="Meuble suivant">▶</button></div></div>`+
+ Array.from({length:sOf(r,meuble)},(_,x)=>{const code=meuble+(x+1), h=shelfHTML(code,'b');
+  const lb=h&&groupsFor(code).length?`<div class="lab">${labHTML(code)}</div>`:'';
+  return `<div class="lvl" id="lv-${code}"><p>${esc(shelfLabel(code)||'Étagère '+(x+1))}</p><div class="dos${h?'':' txt'}">${h||esc(OTHER[code]||'')}</div>${lb}</div>`}).join('');
+ if(!panel.hidden&&anchor&&zoom.hidden){const l=document.getElementById('lv-'+anchor);if(l)l.after(panel);else panel.hidden=true}
+}
+document.getElementById('big').addEventListener('click',e=>{
+ const n=e.target.closest('[data-nav]');
+ if(n){const r=curRoom();meuble=r.m[r.m.indexOf(meuble)+ +n.dataset.nav]||meuble;remember();drawMini();drawBig();return}
+ pick(e);
+});
+
+// ---- zoom (téléphone) ----
+const zoom=document.getElementById('zoom'), zd=document.getElementById('zd');
+let zcode='';
+function openZoom(code){zcode=code;document.getElementById('zt').textContent=`${MEUBLE[code[0]]} · ${shelfLabel(code)||'étagère '+code[1]}`;drawZoom();zoom.hidden=false;
+ const fb=found?[...zd.querySelectorAll(`.grp[data-id="${found}"]`)]:[];found='';
+ fb.forEach(b=>b.classList.add('blink'));
+ const on=fb[0]||zd.querySelector('.grp.on,.grp.hit');if(on)on.scrollIntoView({block:'nearest',inline:'center'});else zd.parentElement.scrollLeft=0}
+let found='';
+function drawZoom(){if(zcode){zd.innerHTML=shelfHTML(zcode,'z');document.getElementById('zl').innerHTML=labHTML(zcode,true)}}
+const closeZoom=()=>{zoom.hidden=true;panel.hidden=true;document.body.appendChild(panel);selK=''};
+zoom.addEventListener('click',e=>{if(e.target===zoom||e.target.closest('#zclose')){closeZoom();return}pick(e)});
+
+// le panneau s'ouvre juste sous l'étagère, une flèche vers la BD touchée
+let anchor='';
+function placePanel(code,btn){
+ anchor=code;
+ if(!zoom.hidden)document.querySelector('#zoom .zin').appendChild(panel);
+ else{const l=document.getElementById('lv-'+code);if(!l)return;l.after(panel)}
+ if(btn){const r=btn.getBoundingClientRect(), p=panel.parentElement.getBoundingClientRect();panel.style.setProperty('--ax',Math.max(12,r.left+r.width/2-p.left-10)+'px')}
+ panel.scrollIntoView({block:'nearest'});
+}
+function pick(e){
+ const b=e.target.closest('.grp');if(!b)return;
+ const c=b.dataset.c,k=b.dataset.k;
+ selK=b.dataset.id; drawBig(); drawZoom();
+ const g=groupsFor(c)[+k];
+ openPanel(b.dataset.id,g[3],colOf(g[2],0));
+ const nb=document.querySelector(`${zoom.hidden?'#big':'#zd'} .grp[data-c="${c}"][data-k="${k}"]`);
+ if(!zoom.hidden)nb?.scrollIntoView({block:'nearest',inline:'nearest'});
+ placePanel(c,nb);
+}
+function goItem(id){
+ const i=byId(id); res.innerHTML=''; q.value=''; hits=null; document.body.classList.remove('hunt');
+ if(!i||!i.loc){drawAll();return}
+ room=roomOf(i.loc).k; meuble=i.loc[0]; remember();
+ // on montre où c'est, en faisant clignoter ; la fiche s'ouvre seulement si on touche
+ selK=''; panel.hidden=true; document.body.appendChild(panel);
+ drawAll(); zoom.hidden=true; found=i.id;
+ // sur téléphone, c'est l'étagère de la vue d'ensemble qui clignote ; sur ordinateur, la série elle-même
+ const bs=[...document.querySelectorAll(big.matches?`#big .grp[data-id="${i.id}"]`:`#mini .et[data-loc="${i.loc}"]`)];
+ bs[0]?.scrollIntoView({block:'center',inline:'center'});
+ bs.forEach(b=>{b.classList.remove('blink');void b.offsetWidth;b.classList.add('blink')});
+}
+
+// ---- lu, avis, envie ----
+let db=null; const marks={
+ // ce que Charles a coché sur la page, copié le 12 décembre 2026
+ "B-0057":{id:"B-0057",lu:"oui",note:"adore",envie:false},
+ "B-0073":{id:"B-0073",lu:"non",note:"",envie:false}};
+try{Object.assign(marks,JSON.parse(localStorage.getItem('mesbd-marks')||'{}'))}catch(e){}
+const st=i=>{const m=marks[i.id]||{};return{
+ lu:m.lu!==undefined?m.lu:(i.lu===1?'oui':i.lu===0?'non':i.lu===2?'?':''),
+ note:m.note!==undefined?m.note:(i.f.includes('c')?'adore':i.f.includes('a')?'aime':''),
+ envie:m.envie!==undefined?m.envie:!!i.w}};
+const IC={
+ lu:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h6a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H3z"/><path d="M21 5h-6a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h7z"/></svg>',
+ note:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>',
+ envie:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>'};
+const panel=document.getElementById('panel'), pin=document.getElementById('pin');
+let openId='';
+function openPanel(id,label,color){
+ openId=id; const i=byId(id);
+ const head=(t,sub)=>`<div class="ph"><span class="sw" style="background:${color||'#ddd'}"></span><div><h3>${esc(t)}</h3><p class="sub">${esc(sub)}</p></div><button class="x" id="pclose" aria-label="Fermer">✕</button></div>`;
+ if(!i){openId='';pin.innerHTML=head(label||'','Pas encore de fiche pour celui-là.');panel.hidden=false;return}
+ const s=st(i), chip=(f,v,l,cls='')=>`<button class="${cls}" data-f="${f}" data-v="${v}" aria-pressed="${s[f]===v}">${l}</button>`;
+ pin.innerHTML=head(i.t,`${i.n} album${i.n>1?'s':''} · ${where(i)}`)+
+  (i.av?`<p class="pq">« ${esc(i.av)} »</p>`:'')+
+  `<div class="acts">`+
+  `<div class="row" title="Lu ?">${IC.lu}<div class="chips">${chip('lu','oui','Lu')}${chip('lu','non','Pas lu')}${chip('lu','?','?')}</div></div>`+
+  `<div class="row" title="Mon avis">${IC.note}<div class="chips">${chip('note','adore','J\'adore')}${chip('note','aime','J\'aime')}${chip('note','bof','Bof')}${chip('note','nul','Pas aimé')}</div></div>`+
+  `<div class="row" title="Envie">${IC.envie}<div class="chips"><button class="want" data-f="envie" data-v="1" aria-pressed="${s.envie}">${s.envie?'Envie !':'Envie'}</button></div></div>`+
+  `</div>`+
+  (i.w?`<p class="pn">${esc(i.w)}</p>`:'')+(i.g?`<p class="pn">${esc(i.g)}</p>`:'')+
+  `<p class="ps" id="pstat"></p>`;
+ panel.hidden=false;
+}
+async function save(id){
+ const m=Object.assign({id},st(byId(id))); marks[id]=m;
+ try{localStorage.setItem('mesbd-marks',JSON.stringify(marks))}catch(e){}
+ const ps=document.getElementById('pstat');
+ if(!db){if(ps)ps.textContent='Gardé sur cet appareil.';return}
+ try{await db.doc('marks/'+id).set(m);if(ps&&openId===id)ps.textContent='Enregistré.'}catch(e){if(ps)ps.textContent='Pas enregistré, réessayez.'}
+}
+panel.addEventListener('click',e=>{
+ if(e.target.closest('#pclose')){panel.hidden=true;selK='';drawBig();drawZoom();return}
+ const b=e.target.closest('[data-f]');if(!b||!openId)return;
+ const cur=Object.assign({id:openId},st(byId(openId))), f=b.dataset.f;
+ if(f==='envie')cur.envie=!cur.envie; else cur[f]=cur[f]===b.dataset.v?'':b.dataset.v;
+ marks[openId]=cur;
+ const sw=pin.querySelector('.sw')?.style.background;
+ openPanel(openId,'',sw); save(openId); drawStats();
+});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!panel.hidden){panel.hidden=true;return}if(!zoom.hidden)closeZoom()});
+
+// ---- recherche : surligne d'abord sur les étagères ----
+const q=document.getElementById('q'), res=document.getElementById('res');
+q.addEventListener('input',()=>{
+ const s=norm(q.value.trim());
+ if(s.length<2){hits=null;document.body.classList.remove('hunt');res.innerHTML='';drawMini();drawBig();drawZoom();return}
+ const r=items.filter(i=>norm(i.t+' '+i.a+' '+i.o).includes(s));
+ hits=new Set(r.map(i=>i.id)); document.body.classList.add('hunt');
+ drawMini();drawBig();drawZoom();
+ res.innerHTML=r.length?r.slice(0,8).map(i=>`<button data-go="${esc(i.id)}"><b>${esc(i.t)}</b><span>${esc(roomOf(i.loc||'D')?.n||'')} · ${esc(where(i)||'place à préciser')}</span></button>`).join(''):'<p>Rien trouvé.</p>';
+});
+res.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)goItem(b.dataset.go)});
+
+// ---- chiffres, envies, notes (pour la pièce affichée) ----
+function drawStats(){
+ const r=curRoom(), mine=items.filter(i=>i.loc&&r.m.includes(i.loc[0]));
+ const albums=mine.reduce((s,i)=>s+i.n,0);
+ const love=mine.filter(i=>st(i).note==='adore').length;
+ const toRead=mine.filter(i=>{const l=st(i).lu;return l==='non'||l==='?'}).length;
+ const want=mine.filter(i=>st(i).envie), gaps=mine.filter(i=>i.g);
+ document.getElementById('stats').innerHTML=
+  `<div><h2>${esc(r.n)}</h2><div class="figs">${[[albums,'albums','r'],[mine.length,'séries et BD',''],[love,'coups de cœur',''],[toRead,'à lire','']].map(([v,l,c])=>`<div class="fig ${c}"><b>${v}</b><span>${l}</span></div>`).join('')}</div></div>`+
+  `<div><h2>Ce qui me tente</h2><ul>${want.map(i=>`<li><button class="lk" data-go2="${esc(i.id)}">${esc(i.t)}</button>${i.w?' : '+esc(i.w):''}</li>`).join('')||'<li>Rien pour l\'instant.</li>'}</ul></div>`+
+  (gaps.length?`<div><h2>À vérifier</h2><ul>${gaps.map(i=>`<li><b>${esc(i.t)}</b> : ${esc(i.g)}</li>`).join('')}</ul></div>`:'');
+}
+document.getElementById('stats').addEventListener('click',e=>{const b=e.target.closest('[data-go2]');if(b)goItem(b.dataset.go2)});
+
+function drawAll(){drawRooms();drawMini();drawBig();drawStats()}
+drawAll();
+big.addEventListener('change',()=>{zoom.hidden=true;drawMini();drawBig()});
+
+// ---- base de la page : relit ce qui a été coché ----
+(async()=>{try{
+ const d=await window.claude?.use?.('db'); if(!d)return; db=d;
+ const snap=await d.collection('marks').get();
+ for(const s of snap.docs){const v=s.data();if(v&&v.id)marks[v.id]=v}
+ drawStats(); if(openId&&!panel.hidden)openPanel(openId,'',pin.querySelector('.sw')?.style.background);
+}catch(e){}})();
+}
+</script>
+</body>
+</html>
